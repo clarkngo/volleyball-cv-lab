@@ -4,6 +4,7 @@
 
 | Date | Notes |
 |---|---|
+| 2026-12-11 | [Roadmap, compute and team](2026-12-11-roadmap-and-compute.md) |
 | 2026-11-27 | [Research review and first rule](2026-11-27-research-review.md) (prepared ahead) |
 | 2026-11-20 | [Kickoff](2026-11-20-kickoff.md) |
 
