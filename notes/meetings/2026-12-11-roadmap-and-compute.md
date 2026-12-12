@@ -5,7 +5,7 @@
 **Attendees:** Clark, Kiran, Jeff (joined on the call). David participates from around January.
 
 ## Updates since last time
-- Articles and first model notes are in the **"1-tab Articles"** section of the PLC OneNote notebook (shared Teams channel). The repo versions are [Models](../models.md) and [Datasets](../datasets.md).
+- Articles and first model notes are in the **"1-tab Articles"** section of the PLC OneNote notebook (shared Teams channel). The repo copy of the list is [Articles](../articles.md); related notes are in [Models](../models.md) and [Datasets](../datasets.md).
 
 ## Discussion
 
