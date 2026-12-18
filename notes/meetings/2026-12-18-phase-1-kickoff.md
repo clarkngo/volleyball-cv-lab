@@ -4,6 +4,7 @@
 
 **When:** Friday 2026-12-18, around 2:00 PM Seattle time.
 **Attendees:**
+**One-page version:** [2026-12-18-phase-1-kickoff.html](2026-12-18-phase-1-kickoff.html)
 **Prepared ahead.** The "Notes" and "Decisions" spaces get filled in during the meeting.
 
 ## Agenda (about 45 minutes)

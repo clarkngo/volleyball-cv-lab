@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 kickoff prep</title>
+<meta name="claude:search" content="Prep notes for a volleyball computer vision research meeting: agenda, status of last week's action items, article takeaways, compute limits, a grant proposal outline and a first experiment. Opens with a top-down volleyball court diagram showing court corners, tracked players and a ball path. A one-page meeting brief or agenda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1626);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#4a5a70,#a9b6c8);
+--blue:#1f5fb5;--blue2:light-dark(#e6eef9,#14233a);--orange:#f07a2a;--ball:#ffd21f;--rule:light-dark(#d6deea,#23344f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.meta{font-size:15px;opacity:.85;margin:10px 0 18px}
+.lead{font-size:18px;max-width:46ch}
+.must{background:#fff;color:#10223a;border-radius:10px;padding:16px 18px;margin-top:18px}
+.must b{color:var(--orange)}
+.must ol{margin:6px 0 0;padding-left:20px}.must li{margin:4px 0}
+svg.court{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{text-decoration:none;font-size:14px;padding:10px 12px;border-radius:999px;background:var(--blue2);white-space:nowrap}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+section{border-bottom:1px solid var(--rule)}
+.sub{color:var(--mute);margin-bottom:18px}
+.agenda{display:flex;gap:4px;margin-top:8px}
+.agenda div{background:var(--blue2);border-radius:8px;padding:10px 12px;font-size:14px}
+.agenda b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.agenda .hot{background:var(--orange);color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,3vw,36px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.done{background:#d8f0e0;color:#155a2c}.todo{background:#ffe2cf;color:#8a3a06}.ask{background:var(--blue2);color:var(--ink)}
+.bars div.r{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars i{display:block;height:22px;border-radius:4px;background:var(--blue)}
+.bars .r:first-child i{background:var(--orange)}
+.big{font-family:Outfit,sans-serif;font-size:clamp(36px,5vw,52px);line-height:1;color:var(--orange)}
+ul.plain{padding-left:20px;margin:6px 0}ul.plain li{margin:5px 0}
+ol.outline{padding-left:22px;margin:0}ol.outline li{margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:8px}
+.steps div{border-top:4px solid var(--blue);padding-top:10px}
+.steps div:last-child{border-color:var(--orange)}
+.steps small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.note{border:1.5px dashed var(--rule);border-radius:8px;padding:12px 14px;color:var(--mute);font-size:15px;margin-top:16px}
+footer{color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.agenda{flex-wrap:wrap}.agenda div{flex:1 1 40%!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="in hero">
+ <div>
+  <h1>Phase 1 kickoff: give the grant an owner, then start on one clip</h1>
+  <p class="meta">Volleyball CV lab · Friday 18 December 2026, about 2:00 PM Seattle time · prepared ahead</p>
+  <p class="lead">Nothing has been run yet, and Codespaces has no GPUs. Court, player and ball tests can start on CPU now. The grant should ask for GPU credits for training.</p>
+  <div class="must">
+   <b>Decide today</b>
+   <ol>
+    <li>Who writes the grant proposal (due to the dean by end of December)</li>
+    <li>Who owns each step of the first experiment</li>
+    <li>Which footage we start with</li>
+   </ol>
+  </div>
+ </div>
+ <svg class="court" viewBox="0 0 560 330" role="img" aria-label="Top-down volleyball court showing the first experiment: four marked court corners, tracked players with ids, and a ball path over the net">
+  <defs>
+   <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f58a3e"/><stop offset="1" stop-color="#e46a1c"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="560" height="330" rx="14" fill="#174f9a"/>
+  <rect x="60" y="55" width="440" height="220" fill="url(#fl)"/>
+  <g stroke="#fff" stroke-width="3" fill="none">
+   <rect x="60" y="55" width="440" height="220"/>
+   <line x1="207" y1="55" x2="207" y2="275"/><line x1="353" y1="55" x2="353" y2="275"/>
+  </g>
+  <line x1="280" y1="40" x2="280" y2="290" stroke="#10223a" stroke-width="6"/>
+  <line x1="280" y1="40" x2="280" y2="290" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+  <g fill="#ffd21f" stroke="#10223a" stroke-width="2">
+   <circle cx="60" cy="55" r="8"/><circle cx="500" cy="55" r="8"/><circle cx="60" cy="275" r="8"/><circle cx="500" cy="275" r="8"/>
+  </g>
+  <g fill="#fff" font-family="Inter,sans-serif" font-size="13" font-weight="600">
+   <text x="74" y="44">1 · mark 4 corners → top-down map</text>
+  </g>
+  <g font-family="Outfit,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+   <g fill="#fff" stroke="#10223a" stroke-width="2">
+    <circle cx="110" cy="110" r="13"/><circle cx="110" cy="220" r="13"/><circle cx="170" cy="165" r="13"/>
+    <circle cx="240" cy="95" r="13"/><circle cx="245" cy="165" r="13"/><circle cx="240" cy="235" r="13"/>
+   </g>
+   <g fill="#10223a"><text x="110" y="114">7</text><text x="110" y="224">3</text><text x="170" y="169">11</text><text x="240" y="99">5</text><text x="245" y="169">9</text><text x="240" y="239">1</text></g>
+   <g fill="#10223a" stroke="#fff" stroke-width="2">
+    <circle cx="320" cy="95" r="13"/><circle cx="315" cy="165" r="13"/><circle cx="320" cy="235" r="13"/>
+    <circle cx="390" cy="110" r="13"/><circle cx="430" cy="200" r="13"/><circle cx="460" cy="140" r="13"/>
+   </g>
+   <g fill="#fff"><text x="320" y="99">2</text><text x="315" y="169">8</text><text x="320" y="239">4</text><text x="390" y="114">6</text><text x="430" y="204">10</text><text x="460" y="144">12</text></g>
+  </g>
+  <path d="M 430 200 C 380 120, 330 70, 270 120 S 170 230, 150 248" fill="none" stroke="#ffd21f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <circle cx="150" cy="248" r="8" fill="#ffd21f" stroke="#10223a" stroke-width="2"/>
+  <g fill="#fff" font-family="Inter,sans-serif" font-size="13" font-weight="600">
+   <text x="74" y="300">2 · players: detector + ByteTrack (ids)</text>
+   <text x="330" y="300">3 · ball: TrackNetV3 path</text>
+  </g>
+ </svg>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#agenda">Agenda</a><a href="#status">Action items</a><a href="#articles">Articles</a><a href="#compute">Compute</a><a href="#grant">Grant</a><a href="#experiment">First experiment</a>
+</nav>
+
+<section class="band" id="agenda"><div class="in">
+ <h2>About 45 minutes, most of it on what comes next</h2>
+ <div class="agenda" id="agendaBars"></div>
+</div></section>
+
+<section class="band" id="status"><div class="in">
+ <h2>Last week's items: reading is done, testing hasn't started</h2>
+ <p class="sub">From the 11 December meeting. Nothing was assigned to one person except the grant, which still has no owner.</p>
+ <table class="stack">
+  <thead><tr><th>Item</th><th>Owner</th><th>Status</th><th>Where it stands</th></tr></thead>
+  <tbody id="items"></tbody>
+ </table>
+</div></section>
+
+<section class="band" id="articles"><div class="in">
+ <h2>The articles point to TrackNet for the ball and Apache-licensed detectors for players</h2>
+ <p class="sub">Full summaries are on the Articles page of the lab notes.</p>
+ <div class="grid2" id="takeaways"></div>
+</div></section>
+
+<section class="band" id="compute"><div class="in grid2">
+ <div>
+  <h2>Codespaces runs on CPU only, a few hours a day</h2>
+  <p>Students get <b>180 core-hours a month</b>. Core-hours are hours × cores, so bigger machines run out faster. Codespaces machines run from 2 to 32 cores and have <b>no GPUs</b>.</p>
+  <p>That's enough for court mapping, small detectors and short clips. It's too slow to train or fine-tune TrackNet or RF-DETR.</p>
+  <p class="sub" style="font-size:14px">Sources: <a href="https://docs.github.com/en/education/about-github-education/github-education-for-students/about-github-education-for-students">GitHub Education</a>, <a href="https://docs.github.com/en/billing/concepts/product-billing/github-codespaces">Codespaces billing</a>.</p>
+ </div>
+ <div>
+  <h3>Hours a day per student, by machine size</h3>
+  <div class="bars" id="hours"></div>
+  <h3 style="margin-top:22px">GPU credit programs to cite in the grant</h3>
+  <ul class="plain" id="credits"></ul>
+  <p class="sub" style="font-size:14px">Terms change: confirm each before citing it.</p>
+ </div>
+</div></section>
+
+<section class="band" id="grant"><div class="in grid2">
+ <div>
+  <h2>The grant proposal is due in about two weeks and has no owner</h2>
+  <p><span class="big">31 Dec</span></p>
+  <p>Due to the dean by end of December. Ask the advisor:</p>
+  <ul class="plain">
+   <li>What format and length does the dean expect?</li>
+   <li>Is there a budget cap?</li>
+   <li>Who reviews it before it goes in?</li>
+  </ul>
+ </div>
+ <div>
+  <h3>Draft outline to agree on</h3>
+  <ol class="outline" id="outline"></ol>
+ </div>
+</div></section>
+
+<section class="band" id="experiment"><div class="in">
+ <h2>First experiment: one clip, three steps, small enough for Codespaces</h2>
+ <p class="sub">Each step needs an owner. Results go in a notebook; clips go in the clip list with their license.</p>
+ <div class="steps" id="steps"></div>
+ <p style="margin-top:20px"><b>Naming players needs more than tracking.</b> Tracking keeps ids but can't put names on players; that needs jersey numbers or re-identification. <a href="https://github.com/yinmayoo185/SportsJumpMotion">SportsJumpMotion</a> (CVPR 2025) has volleyball clips labeled with jersey-based player identities and jumps, which is exactly where trackers lose players. Its license hasn't been checked.</p>
+ <div class="note">Decisions and action items get filled in after the meeting.</div>
+</div></section>
+
+<footer class="band"><div class="in">Volleyball CV lab · prep for 18 December 2026. Agenda times are planned, not measured.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const agenda=[["Last week's items",5],["Article takeaways",10],["Compute",10],["Grant: owner and outline",10,1],["First experiment",10,1]];
+$('agendaBars').innerHTML=agenda.map(([t,m,h])=>`<div class="${h?'hot':''}" style="flex:${m} 1 0"><b>${m} min</b>${esc(t)}</div>`).join('');
+
+const items=[
+ ["Read the articles in the PLC OneNote notebook","Everyone","done","Done","Clark wrote summaries of all eight on the Articles page"],
+ ["Test candidate models on volleyball clips","Everyone","todo","Not started","No clips logged and no notebooks yet"],
+ ["Recruit teammates and capstone students","Everyone","ask","Ask each person","Goal: about five committed contributors"],
+ ["Draft the grant proposal for the dean","No owner","todo","No owner","Due end of December; outline below"]];
+$('items').innerHTML=items.map(([a,o,c,s,w])=>`<tr><td>${esc(a)}</td><td>${esc(o)}</td><td><span class="tag ${c}">${esc(s)}</span></td><td>${esc(w)}</td></tr>`).join('');
+
+const take=[
+ ["RacketVision fits Phase 1 best","Its best ball tracker is TrackNetV3 with 4 frames plus a background-median image, and it labeled only 20% of frames. Both ideas suit a fixed volleyball camera.","https://arxiv.org/abs/2511.17045"],
+ ["Detectors are for players and the court","RF-DETR and D-FINE are Apache 2.0; YOLO26 is AGPL-3.0. None is built for a small, fast ball.","https://roboflow.com/blog/best-object-detection-models"],
+ ["FoulMFNet shows how to score rule calls","Accuracy per call type, agreement with real referees (Cohen's kappa 0.82), confidence scores, and latency (127 ms).","https://doi.org/10.1038/s41598-026-58030-y"],
+ ["The two VAR papers are weak evidence","One rests on about 100 decisions and doesn't describe its models; the other has no public numbers. Use them for background only.",""]];
+$('takeaways').innerHTML=take.map(([h,p,u])=>`<div><h3>${u?`<a href="${esc(u)}">${esc(h)}</a>`:esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+const hrs=[["2-core",3],["4-core",1.5],["8-core",0.75]];
+$('hours').innerHTML=hrs.map(([m,h])=>`<div class="r"><span>${m}</span><i style="width:${h/3*100}%"></i><span>${h} h/day</span></div>`).join('');
+
+const credits=[
+ ["Google Cloud research credits","proposals for up to $5,000","https://edu.google.com/intl/en/programs/credits/research/"],
+ ["Nebius research grants","GPU credits; postgraduates eligible; 2026–27 round","https://nebius.com/nebius-research-grants"],
+ ["Runpod research credits","academic research credits","https://www.runpod.io/research-credits"],
+ ["AWS","has offered student research awards up to $5,000; no 2026 page found","https://answers.illinois.edu/122558"]];
+$('credits').innerHTML=credits.map(([n,d,u])=>`<li><a href="${esc(u)}">${esc(n)}</a>: ${esc(d)}</li>`).join('');
+
+const outline=[
+ ["Problem","volleyball calls and coaching rely on human judgment; no open, single-camera system with measured accuracy exists"],
+ ["Aim","Phase 1 court, players, ball → Phase 2 trajectory and rules → Phase 3 real time and multiple cameras"],
+ ["Method","a pipeline of open models, benchmarked on VNL-STES, WASB-SBDT and our own filmed matches"],
+ ["Deliverables","an open benchmark, labeled volleyball clips, and a paper (CVPR CVsports workshop fits)"],
+ ["Team","Clark, Kiran, Jeff, David from January, plus recruits toward five students"],
+ ["Budget","GPU cloud credits, storage, possibly cameras and tripods for our own filming"],
+ ["Ethics","consent for filming players, and how we handle YouTube footage"]];
+$('outline').innerHTML=outline.map(([h,p])=>`<li><b>${esc(h)}:</b> ${esc(p)}</li>`).join('');
+
+const steps=[
+ ["1. Footage","Pick 3–5 clips from a fixed camera: our own footage, VNL-STES or WASB-SBDT.","Done when the clips are logged with their license."],
+ ["2. Court","Mark the 4 court corners and compute a homography to a top-down court.","Done when players' feet are plotted on the top-down court."],
+ ["3. Detect and track","Players: RF-DETR or YOLO26 + ByteTrack. Ball: the beach-volleyball TrackNetV3.","Done when speed, missed ball frames and identity switches are recorded."]];
+$('steps').innerHTML=steps.map(([h,p,d])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p><small>${esc(d)}</small></div>`).join('');
+}
+</script>
+</body>
+</html>
