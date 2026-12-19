@@ -18,6 +18,7 @@ Using computer vision on volleyball video. We start with **one game and one simp
 | [Meetings](notes/meetings/README.md) | Meeting notes, one page per meeting |
 | [Roadmap](notes/roadmap.md) | Phases, long-term vision and compute plan |
 | [Articles](notes/articles.md) | Reading list the group collected |
+| [Reading overview](notes/reading-overview.html) | **Start here:** the reading list and model notes on one page |
 | [Study guide](notes/study-guide.html) | Terms, articles and Phase 1 explained, with quizzes, for new team members |
 | [Choosing the first rule](notes/first-rule.md) | Candidate first tasks and how to decide |
 | [Models](notes/models.md) | Candidate vision models: what they do, where they fall short, licenses |
