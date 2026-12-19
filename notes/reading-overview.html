@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading overview</title>
+<meta name="claude:search" content="A one-page overview of a volleyball computer vision reading list: the Phase 1 pipeline from court to players to ball, the models to try at each step, key numbers, one card per article with its takeaway and how much to trust it, and short definitions of common terms. Everything is visible at once, like a research briefing or literature review summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1626);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#4a5a70,#a9b6c8);
+--blue:#1f5fb5;--soft:light-dark(#e9f0fa,#14233a);--orange:#f07a2a;--rule:light-dark(#d6deea,#23344f);
+--good:light-dark(#1d6b3a,#7fd39c);--weak:light-dark(#9a3412,#ffab7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.lead{font-size:18px;max-width:60ch;margin-top:14px}
+.meta{font-size:14px;opacity:.85;margin-top:8px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px;counter-reset:s}
+.stage{background:#fff;color:#10223a;border-radius:12px;padding:16px;position:relative;counter-increment:s}
+.stage::before{content:counter(s);position:absolute;top:14px;right:16px;font:700 28px Outfit,sans-serif;color:#d6deea}
+.stage.hot{background:#ffd21f}
+.stage.hot::before{color:#e0b400}
+.stage h3{font-size:20px}
+.stage .q{font-size:14px;color:#4a5a70;margin-bottom:10px}
+.stage ul{margin:0;padding-left:18px;font-size:15px}.stage li{margin:3px 0}
+.stage .lic{display:block;font-size:13px;color:#4a5a70;margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,32px)}
+.fig b{display:block;font:700 clamp(30px,4vw,44px)/1 Outfit,sans-serif;color:var(--orange);margin-bottom:6px}
+.fig p{font-size:15px;color:var(--mute);margin:0}
+section{border-bottom:1px solid var(--rule)}
+.sub{color:var(--mute);margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card .what{font-size:15px;color:var(--mute);margin:0}
+.card .take{margin:0}
+.card .take b{color:var(--blue)}
+:root[data-theme=dark] .card .take b{color:#8ab8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card .take b{color:#8ab8ff}}
+.trust{font-size:14px;margin:auto 0 0;padding-top:8px;border-top:1px dashed var(--rule)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 10px;margin-right:6px}
+.t-strong{background:#d8f0e0;color:#155a2c}.t-med{background:#fff1c2;color:#6b4e00}.t-weak{background:#ffe2cf;color:#8a3a06}.t-unk{background:var(--soft);color:var(--ink)}
+.group{font:600 15px Inter,sans-serif;color:var(--mute);margin:26px 0 12px}
+.group:first-of-type{margin-top:0}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 28px;margin:0}
+.terms div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.terms dt{font-weight:600}.terms dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.close{display:grid;gap:10px;max-width:640px;margin-top:6px}
+.bar{display:grid;grid-template-columns:12em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:20px;border-radius:4px;background:var(--blue)}
+.bar.low i{background:var(--orange)}
+.bar span:last-child{font-weight:600;text-align:right}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.gap{padding-left:20px;margin:0}ul.gap li{margin:6px 0}
+footer{color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media(max-width:900px){.pipe,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pipe,.figs,.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar i{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="in">
+  <h1>What we've read, and what it means for Phase 1</h1>
+  <p class="lead">Court, players and ball can all start with existing open models. The ball needs a motion-based tracker, not an ordinary detector. Close calls near the line are the hard part. No public volleyball data labels in/out, so that gap is ours to fill.</p>
+  <p class="meta">Volleyball CV lab · from the 8 articles in the group's reading list and our model notes · December 2026 · nothing has been run on our footage yet</p>
+  <div class="pipe" aria-label="Phase 1 pipeline">
+    <div class="stage">
+      <h3>Court</h3>
+      <p class="q">Where are the lines?</p>
+      <ul><li>Click 4 court corners</li><li>Homography: maps the picture to a top-down 18 × 9 m court</li></ul>
+      <span class="lic">OpenCV · no model needed</span>
+    </div>
+    <div class="stage">
+      <h3>Players</h3>
+      <p class="q">Who is where, frame to frame?</p>
+      <ul><li>Detector: RF-DETR or YOLO26</li><li>Tracker: ByteTrack (BoT-SORT if the camera moves)</li><li>Names: jersey numbers, later</li></ul>
+      <span class="lic">RF-DETR Apache 2.0 · YOLO26 AGPL-3.0</span>
+    </div>
+    <div class="stage hot">
+      <h3>Ball</h3>
+      <p class="q">Where is the ball, even when blurred?</p>
+      <ul><li>TrackNetV3 (beach-volleyball version exists)</li><li>Looks at several frames at once</li><li>Hardest part of the pipeline</li></ul>
+      <span class="lic">Compare with a YOLO baseline</span>
+    </div>
+    <div class="stage">
+      <h3>Measure</h3>
+      <p class="q">How good and how fast is it?</p>
+      <ul><li>Speed per frame on Codespaces</li><li>Frames where the ball was missed</li><li>Player id swaps over full rallies</li></ul>
+      <span class="lic">Results go in a notebook</span>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band"><div class="in">
+  <h2>Four numbers worth remembering</h2>
+  <p class="sub">All reported by the authors or providers, not measured by us.</p>
+  <div class="figs">
+    <div class="fig"><b>71–83%</b><p>Best ball-tracking score in tennis, badminton and table tennis (RacketVision, mAP@50). Volleyball isn't measured yet.</p></div>
+    <div class="fig"><b>81.8%</b><p>Single-camera tennis line calls near the line, against 99.4% overall. Close calls are where it gets hard.</p></div>
+    <div class="fig"><b>180</b><p>Free Codespaces core-hours per student per month: about 3 hours a day on 2 cores. CPU only, no GPU.</p></div>
+    <div class="fig"><b>0</b><p>Public volleyball datasets that label in/out or landing points. We would label our own, and could publish them.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Close calls are the real test</h2>
+    <p>A single-camera system can look nearly perfect overall and still struggle exactly where a referee needs help. Our results should report close calls separately.</p>
+    <div class="close" aria-label="Tennis line-calling accuracy">
+      <div class="bar"><span>All 394 bounces</span><i style="width:99.4%"></i><span>99.4%</span></div>
+      <div class="bar low"><span>11 bounces near the line</span><i style="width:81.8%"></i><span>81.8%</span></div>
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:14px">Single-camera tennis study from our model notes. Only 11 near-line cases, so that figure is rough.</p>
+  </div>
+  <div>
+    <h2>What the reading doesn't give us</h2>
+    <ul class="gap">
+      <li><b>Any volleyball in/out system with published accuracy.</b> Elite events use multi-camera systems such as Hawk-Eye.</li>
+      <li><b>Labeled in/out data.</b> VNL-STES labels events like serves and points; WASB labels ball positions. Neither labels landing points.</li>
+      <li><b>Player names.</b> Trackers keep ids but don't know who anyone is. That needs jersey recognition (SportsJumpMotion has volleyball data for it).</li>
+      <li><b>GPU time.</b> Codespaces can run models on clips but not train them. That's what the grant is for.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>The eight articles at a glance</h2>
+  <p class="sub">What each one is, the one thing to take from it, and how much weight it can carry. Full summaries are on the <a href="articles.html">Articles</a> page.</p>
+
+  <p class="group">Sports vision and models</p>
+  <div class="cards">
+    <article class="card">
+      <h3><a href="https://arxiv.org/abs/2511.17045">RacketVision</a></h3>
+      <p class="what">A benchmark of 1,672 clips across tennis, badminton and table tennis, for tracking the ball and the racket (arXiv, 2025).</p>
+      <p class="take"><b>Take:</b> the best ball tracker looks at 4 frames plus an image of the empty scene, and only 20% of frames needed labels. Both ideas suit a fixed volleyball camera.</p>
+      <p class="trust"><span class="tag t-strong">Strong</span>A real benchmark with clear scores. Not volleyball.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://roboflow.com/blog/best-object-detection-models">Best object detection models</a></h3>
+      <p class="what">Roboflow's 2026 ranking of eight general detectors, with accuracy, speed and licences.</p>
+      <p class="take"><b>Take:</b> for players, RF-DETR, D-FINE and RTMDet are Apache 2.0; YOLO26 is AGPL-3.0, which matters if a service follows. None is built for a small, fast ball.</p>
+      <p class="trust"><span class="tag t-med">Medium</span>Written by the company that makes RF-DETR; scores are on everyday photos with GPU timings.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://www.sportsfirst.net/post/best-sports-vision-ai-models-for-usa-sports-startups-in-2026">Best sports vision AI models</a></h3>
+      <p class="what">A SportsFirst blog post on which models do detection, tracking, pose and action recognition in sports.</p>
+      <p class="take"><b>Take:</b> build a pipeline, not one model. Count player id swaps over full games, and measure how long people spend fixing the output.</p>
+      <p class="trust"><span class="tag t-med">Medium</span>A marketing post, but the advice is sound.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://doi.org/10.1038/s41598-026-58030-y">FoulMFNet: football foul recognition</a></h3>
+      <p class="what">Recognizes 5 kinds of football foul from appearance, motion and body pose, on 12,463 clips (<i>Scientific Reports</i>, 2026).</p>
+      <p class="take"><b>Take:</b> the template for judging rule calls: accuracy per call type (87.3%), agreement with certified referees (kappa 0.82), confidence scores and speed (127 ms).</p>
+      <p class="trust"><span class="tag t-strong">Strong</span>Peer-reviewed and open access. We've read the abstract only.</p>
+    </article>
+  </div>
+
+  <p class="group">Referee systems (VAR)</p>
+  <div class="cards">
+    <article class="card">
+      <h3><a href="https://doi.org/10.47197/retos.v61.110300">AI video referee for team sports</a></h3>
+      <p class="what">A proposed multi-camera video referee, tried at a local youth football tournament (Zhekambayeva et al., <i>Retos</i>, 2024).</p>
+      <p class="take"><b>Take:</b> one useful trick: cut 4K frames into overlapping tiles so small objects aren't lost when shrinking the image.</p>
+      <p class="trust"><span class="tag t-weak">Weak</span>About 100 decisions; models not described; its agreement score compares two systems, not either one with the truth.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://doi.org/10.1109/IDCIOT64235.2025.10914757">Automated video referee in football</a></h3>
+      <p class="what">A network that analyzes space and time together (T-CNN) to judge offsides, fouls and goal-line calls (Zaken et al., IEEE, 2025).</p>
+      <p class="take"><b>Take:</b> T-CNN is one option for detecting events in Phase 2.</p>
+      <p class="trust"><span class="tag t-unk">Unknown</span>Paywalled; the abstract gives no numbers or dataset.</p>
+    </article>
+  </div>
+
+  <p class="group">Computer vision outside sports</p>
+  <div class="cards">
+    <article class="card">
+      <h3><a href="https://doi.org/10.1002/rse2.245">Real-time insect tracking</a></h3>
+      <p class="what">A field camera that detects, identifies and tracks insects on the device itself (Bjerge et al., 2022).</p>
+      <p class="take"><b>Take:</b> detection and tracking can run on cheap hardware, and accuracy is best judged on whole tracks, not single frames.</p>
+      <p class="trust"><span class="tag t-med">Solid, different field</span>At 0.33 frames per second, far too slow for sport.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://doi.org/10.3390/wevj16020072">Image enhancement in bad weather</a></h3>
+      <p class="what">A review of deblurring and low-light methods for car cameras (Mo et al., 2025).</p>
+      <p class="take"><b>Take:</b> if motion blur or dim gyms break the ball tracker, a light deblurring step is worth trying.</p>
+      <p class="trust"><span class="tag t-med">Review only</span>No head-to-head numbers; the link to volleyball is our own idea.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Words you'll see in the reading</h2>
+  <p class="sub">One line each. The <a href="study-guide.html">study guide</a> has longer explanations.</p>
+  <dl class="terms">
+    <div><dt>Homography</dt><dd>Maps the slanted camera picture of the floor onto a flat, top-down court. Needs 4 known points.</dd></div>
+    <div><dt>Detector</dt><dd>Draws boxes around objects in one frame (YOLO26, RF-DETR). No memory between frames.</dd></div>
+    <div><dt>Tracker</dt><dd>Links boxes across frames so each player keeps one id (ByteTrack, BoT-SORT).</dd></div>
+    <div><dt>Id switch</dt><dd>When a tracker swaps two players' ids by mistake.</dd></div>
+    <div><dt>TrackNet</dt><dd>A ball tracker that looks at several frames at once and marks where the ball probably is.</dd></div>
+    <div><dt>Fine-tuning</dt><dd>Training an existing model a bit more on our own footage. Needs a GPU.</dd></div>
+    <div><dt>mAP / mAP@50</dt><dd>The standard detection score, 0–100. @50 means a box counts if it overlaps the truth by at least half.</dd></div>
+    <div><dt>Distance error (MDE)</dt><dd>How many pixels off the ball guess is, on average.</dd></div>
+    <div><dt>Cohen's kappa</dt><dd>Agreement between two judges beyond luck, from 0 to 1. Ask: agreement between whom?</dd></div>
+    <div><dt>Latency / FPS</dt><dd>Time per frame, or frames per second. Published speeds are on GPUs; ours will be slower.</dd></div>
+    <div><dt>AGPL-3.0</dt><dd>Free for open research; offering it as a service means publishing all your code.</dd></div>
+    <div><dt>Apache 2.0</dt><dd>Use, change and sell freely. The safe choice if a product is possible.</dd></div>
+  </dl>
+</div></section>
+
+<footer class="band"><div class="in">Volleyball CV lab · Sources: <a href="articles.html">Articles</a> (8 summaries) and <a href="models.html">Models</a> (desk research, November 2026). Numbers are as reported by the authors. More detail: <a href="study-guide.html">study guide</a> · <a href="roadmap.html">roadmap</a>.</div></footer>
+
+</body>
+</html>
