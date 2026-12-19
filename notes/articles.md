@@ -4,6 +4,8 @@
 
 Articles the group collected at an earlier meeting (one Clark missed). The same list is in the **"1-tab Articles"** section of the PLC OneNote notebook.
 
+New to the project? Start with the [study guide](study-guide.html): terms, articles and Phase 1 explained, with quizzes.
+
 Summaries written 2026-12-11. Numbers are as the authors report them. **"Read"** says how much of each source was actually read.
 
 ## Quick take
