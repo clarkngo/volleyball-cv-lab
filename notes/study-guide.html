@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volleyball CV study guide</title>
+<meta name="claude:search" content="A study guide for a volleyball computer vision project: the reading list and model notes explained in plain language, a draggable court-mapping demo that decides whether a ball landed in or out, a searchable glossary of detection, tracking and metric terms, tough questions with answers, flashcards and quizzes. Like a textbook chapter with self-checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+  window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+<style>
+  /* Layout: a study binder. Sticky contents rail on the left (desktop), one reading column;
+     original model = blue, revised model = orange, a breach/loss = red. */
+  :root {
+    --paper: #f4f6f8;
+    --card: #ffffff;
+    --ink: #131c27;
+    --muted: #586474;
+    --line: #dce1e8;
+    --orig: #2a6fc9;
+    --rev: #c9561c;
+    --loss: #b8322a;
+    --good: #2f7d4f;
+    --tint: #e9eef5;
+    --display: "Spectral", Georgia, "Times New Roman", serif;
+    --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0e141b; --card: #151e28; --ink: #e5eaf0; --muted: #9ba7b6; --line: #273443;
+      --orig: #6aa6f2; --rev: #f0925e; --loss: #f07a70; --good: #6cc492; --tint: #1b2633;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0e141b; --card: #151e28; --ink: #e5eaf0; --muted: #9ba7b6; --line: #273443;
+    --orig: #6aa6f2; --rev: #f0925e; --loss: #f07a70; --good: #6cc492; --tint: #1b2633;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--body); }
+  .wrap {
+    max-width: 1180px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 72px;
+  }
+  a { color: var(--orig); }
+  :focus-visible { outline: 2px solid var(--orig); outline-offset: 2px; border-radius: 3px; }
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 600; }
+  h3 { font-size: 1.2rem; font-weight: 600; }
+  p { margin: 0; }
+  .eyebrow { font: 600 0.72rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .mono { font-family: var(--mono); font-size: 0.88em; }
+  .num { font-variant-numeric: tabular-nums; }
+  .o { color: var(--orig); font-weight: 600; }
+  .r { color: var(--rev); font-weight: 600; }
+  .x { color: var(--loss); font-weight: 600; }
+
+  /* ticker tape: real extreme days from the data */
+  .tape {
+    border-bottom: 1px solid var(--line); background: var(--card);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 8px; overflow-x: auto; white-space: nowrap;
+    font: 500 0.78rem/1.4 var(--mono); color: var(--muted);
+  }
+  .tape span { margin-right: 22px; }
+  .tape b { font-weight: 500; }
+  .tape .dn { color: var(--loss); }
+  .tape .up { color: var(--good); }
+
+  header.hero { padding-block: 44px 28px; display: grid; gap: 14px; max-width: 760px; }
+  header.hero .lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.86rem; color: var(--muted); }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); font-size: 0.88rem; }
+  nav.toc ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; }
+  nav.toc a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+  nav.toc a::before { content: counter(toc) "  "; font-family: var(--mono); color: var(--muted); font-size: 0.8em; }
+  nav.toc a:hover { background: var(--tint); }
+  main { min-width: 0; display: grid; gap: 64px; }
+  section { display: grid; gap: 18px; scroll-margin-top: 20px; min-width: 0; }
+  .sec-head { display: grid; gap: 8px; border-top: 2px solid var(--ink); padding-top: 14px; }
+  .sec-head p { color: var(--muted); max-width: 68ch; }
+  .prose { max-width: 70ch; display: grid; gap: 12px; }
+
+  /* pitch script */
+  .pitch { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 12px; }
+  .pitch ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+  .pitch li::marker { font-family: var(--mono); color: var(--muted); }
+  .say { font-family: var(--display); font-size: 1.12rem; line-height: 1.5; }
+
+  /* four ideas */
+  .ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .idea { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+  .idea .tag { font: 500 0.75rem/1 var(--mono); color: var(--muted); }
+  .idea .ev { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+
+  /* simulator */
+  .sim { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 18px; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .ctl { display: grid; gap: 6px; }
+  .ctl label { font-weight: 600; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 8px; }
+  .ctl output { font-family: var(--mono); font-weight: 500; }
+  .ctl small { color: var(--muted); font-size: 0.8rem; }
+  input[type=range] { width: 100%; accent-color: var(--ink); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.chip, .chip {
+    font: 500 0.82rem/1 var(--body); padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  }
+  button.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .bars { display: grid; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 92px; gap: 10px; align-items: center; font-size: 0.9rem; }
+  .track { height: 16px; background: var(--tint); border-radius: 4px; position: relative; overflow: hidden; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; transition: width 0.25s ease; }
+  .fill.o { background: var(--orig); }
+  .fill.r { background: var(--rev); }
+  .bar-val { font-family: var(--mono); text-align: right; }
+  .readout { font-size: 0.95rem; background: var(--tint); border-radius: 8px; padding: 12px 14px; }
+
+  /* glossary */
+  .gtools { display: grid; gap: 12px; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--paper); padding-block: 10px; z-index: 2; }
+  .search { width: 100%; font: 400 1rem var(--body); padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .count { font-size: 0.82rem; color: var(--muted); }
+  .glist { display: grid; gap: 28px; }
+  .group { display: grid; gap: 10px; }
+  .group > h3 { font-size: 1.05rem; color: var(--muted); font-family: var(--body); font-weight: 600; letter-spacing: 0.02em; }
+  .term { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+  .term h4 { margin: 0; font: 600 1.08rem/1.3 var(--display); }
+  .term h4 .aka { font: 400 0.8rem var(--body); color: var(--muted); margin-left: 6px; }
+  .term .plain { font-size: 1rem; }
+  .facets { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 14px; font-size: 0.92rem; margin: 0; }
+  .facets dt { font: 600 0.7rem/1.9 var(--body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+  .facets dd { margin: 0; min-width: 0; overflow-x: auto; }
+  .facets dd.ask { font-style: italic; }
+  .nohits { color: var(--muted); }
+
+  /* tables */
+  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 600 0.72rem/1.3 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--tint); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.is-o td:first-child { box-shadow: inset 3px 0 0 var(--orig); }
+  tr.is-r td:first-child { box-shadow: inset 3px 0 0 var(--rev); }
+  td.fail { color: var(--loss); }
+  td.pass { color: var(--good); }
+  .read { font-size: 0.93rem; color: var(--muted); max-width: 72ch; }
+  .note { border-left: 3px solid var(--line); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.93rem; max-width: 72ch; }
+
+  /* Q&A */
+  .qa { display: grid; gap: 8px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  summary { cursor: pointer; padding: 14px 18px; font-weight: 600; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: var(--mono); color: var(--muted); }
+  details[open] summary::after { content: "−"; }
+  summary .lvl { font: 500 0.72rem/1.9 var(--mono); color: var(--muted); grid-column: 1; }
+  .ans { padding: 0 18px 16px; display: grid; gap: 10px; max-width: 74ch; }
+  .ans ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+  .qa-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* say / avoid */
+  .pairs { display: grid; gap: 8px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); font-size: 0.93rem; }
+  .pair > div { padding: 12px 14px; }
+  .pair .no { border-right: 1px solid var(--line); color: var(--muted); }
+  .pair .no::before { content: "Avoid  "; font: 600 0.68rem var(--body); letter-spacing: 0.08em; color: var(--loss); }
+  .pair .yes::before { content: "Say  "; font: 600 0.68rem var(--body); letter-spacing: 0.08em; color: var(--good); }
+
+  /* formulas */
+  .formulas { display: grid; gap: 10px; }
+  .f { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .f .fname { font-weight: 600; font-size: 0.92rem; }
+  .f .fname small { display: block; font-weight: 400; color: var(--muted); }
+  .f .fmath { overflow-x: auto; min-width: 0; }
+
+  /* references */
+  .refs { display: grid; gap: 8px; }
+  .ref { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
+  .ref b { font-weight: 600; }
+
+  /* flashcards */
+  .card-q { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; display: grid; gap: 14px; min-height: 220px; align-content: start; }
+  .card-q .front { font: 600 1.6rem/1.2 var(--display); }
+  .card-q .back { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.btn { font: 600 0.9rem var(--body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
+  button.btn.ghost { background: transparent; color: var(--ink); }
+  .score { font-size: 0.85rem; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    nav.toc { position: static; }
+    nav.toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .ideas, .controls { grid-template-columns: minmax(0, 1fr); }
+    .facets { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .facets dd { margin-bottom: 6px; }
+    .bar-row { grid-template-columns: minmax(0, 1fr) 84px; }
+    .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
+    .f, .ref { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .pair .no { border-right: 0; border-bottom: 1px solid var(--line); }
+    nav.toc ol { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+  /* plain-language equations */
+  .decoder-big { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; }
+  .dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; font-size: 0.92rem; }
+  .dgrid > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; }
+  .dgrid b { font: 600 1.15rem var(--display); grid-row: span 2; }
+  .dgrid i { font-size: 0.75rem; color: var(--muted); display: none; }
+  .dgrid span { color: var(--ink); }
+  .plain-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 14px; min-width: 0; }
+  .pc-head { display: flex; gap: 12px; align-items: center; }
+  .step { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 600 0.9rem var(--mono); }
+  .eqline { font: 500 1.08rem/1.5 var(--mono); background: var(--tint); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: nowrap; }
+  .picture { font-size: 1rem; }
+  .example { font-size: 0.95rem; border-left: 3px solid var(--rev); padding-left: 12px; }
+  .takeaway { font: 600 1.02rem/1.45 var(--display); }
+  .takeaway::before { content: "Aha: "; color: var(--good); }
+  .recipe { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 14px; font-size: 0.93rem; }
+  .recipe > div { font: 600 0.92rem var(--mono); }
+  .c-floor { color: #7a6a1f; } .c-react { color: var(--loss); } .c-mem { color: var(--orig); } .c-gamma { color: var(--rev); }
+  .viz { margin: 0; display: grid; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  .viz figcaption { font-size: 0.85rem; color: var(--muted); }
+  .viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .viz text { font-family: var(--body); fill: var(--ink); }
+  .viz .tk, .viz .tick text { font-size: 12px; fill: var(--muted); }
+  .viz .tick text { text-anchor: middle; }
+  .viz .lbl { font-size: 13px; }
+  .viz .lbl.loss, .viz .loss { fill: var(--loss); }
+  .viz .lbl.o { fill: var(--orig); } .viz .lbl.r { fill: var(--rev); }
+  .viz .ax, .viz .tick line { stroke: var(--muted); stroke-width: 1.2; }
+  .viz .grid { stroke: var(--line); stroke-width: 1; }
+  .viz .dot-ink { fill: var(--ink); } .viz .dot-loss { fill: var(--loss); }
+  .viz .arrow-loss { stroke: var(--loss); stroke-width: 2; fill: none; }
+  .viz .ah { fill: var(--loss); }
+  .viz .bar-mut { fill: var(--muted); opacity: 0.55; } .viz .bar-loss { fill: var(--loss); } .viz .bar-ink { fill: var(--ink); }
+  .viz .line-o { stroke: var(--orig); stroke-width: 2.5; fill: none; } .viz .line-r { stroke: var(--rev); stroke-width: 2.5; fill: none; }
+  .viz .area-r { fill: var(--rev); opacity: 0.25; stroke: var(--rev); stroke-width: 2; }
+  .viz .area-loss { fill: var(--loss); opacity: 0.45; }
+  .viz .mark { stroke: var(--ink); stroke-dasharray: 4 4; } .viz .mark-loss { stroke: var(--loss); stroke-width: 2; stroke-dasharray: 5 4; }
+  .viz .contour ellipse { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .viz .tri { fill: var(--orig); fill-opacity: 0.08; stroke: var(--orig); stroke-width: 1.5; }
+  .viz .t1 { stroke-opacity: 0.3; } .viz .t2 { stroke-opacity: 0.4; } .viz .t3 { stroke-opacity: 0.5; } .viz .t4 { stroke-opacity: 0.6; } .viz .t5 { stroke-opacity: 0.75; } .viz .t6 { stroke-opacity: 0.9; }
+  .viz .cell { fill: var(--tint); stroke: var(--line); } .viz .cell-hit { fill: var(--loss); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .sw.floor, .seg.floor { background: #b39b2c; } .sw.react, .seg.react { background: var(--loss); } .sw.mem, .seg.mem { background: var(--orig); }
+  .sw.o { background: var(--orig); } .sw.r { background: var(--rev); } .sw.mut { background: var(--muted); opacity: 0.55; } .sw.ink { background: var(--ink); }
+  .stack-rows { display: grid; gap: 10px; }
+  .srow { display: grid; grid-template-columns: 90px minmax(0, 1fr) 120px; gap: 10px; align-items: center; font-size: 0.88rem; }
+  .strack { display: flex; height: 18px; background: var(--tint); border-radius: 4px; overflow: hidden; }
+  .seg { display: block; height: 100%; }
+  .sval { font-family: var(--mono); font-size: 0.82rem; text-align: right; }
+  .switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sw-card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; font-size: 0.92rem; }
+  .sw-card .big { font: 600 1.25rem var(--display); }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; font: 500 0.85rem var(--mono); }
+  .toggle i { width: 40px; height: 22px; border-radius: 11px; background: var(--line); position: relative; }
+  .toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .toggle.on i { background: var(--rev); } .toggle.on i::after { left: 21px; }
+  .hbars { display: grid; gap: 8px; }
+  .hrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 0.86rem; }
+  .htrack { position: relative; height: 16px; background: var(--tint); border-radius: 4px; }
+  .hfill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+  .hfill.loss { background: var(--loss); } .hfill.good { background: var(--good); } .hfill.o { background: var(--orig); } .hfill.r { background: var(--rev); } .hfill.mut { background: var(--muted); opacity: 0.6; } .hfill.tr { background: var(--muted); opacity: 0.45; } .hfill.te { background: var(--loss); opacity: 0.85; }
+  .href { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--ink); z-index: 1; }
+  .hval { font-family: var(--mono); text-align: right; }
+  .hnote { font-size: 0.8rem; color: var(--muted); }
+
+  /* mini quizzes */
+  .quiz { border: 1px dashed var(--ink); border-radius: 10px; padding: 14px 16px; display: grid; gap: 14px; background: var(--card); }
+  .quiz-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .quiz-head .eyebrow { color: var(--ink); }
+  .quiz-score { font: 500 0.85rem var(--mono); color: var(--muted); }
+  .qz { display: grid; gap: 8px; }
+  .qz-q { font-weight: 600; }
+  .qz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .qz-opt { font: 400 0.9rem/1.35 var(--body); text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .qz-opt:hover:not(:disabled) { border-color: var(--ink); }
+  .qz-opt:disabled { cursor: default; opacity: 0.6; }
+  .qz-opt.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--card)); opacity: 1; }
+  .qz-opt.bad { border-color: var(--loss); background: color-mix(in srgb, var(--loss) 14%, var(--card)); opacity: 1; }
+  .qz-why { font-size: 0.9rem; background: var(--tint); border-radius: 8px; padding: 8px 12px; }
+  .qz-why .g { color: var(--good); } .qz-why .x { color: var(--loss); }
+  .qz-reset { justify-self: start; }
+  .tally { font: 500 0.82rem var(--mono); color: var(--muted); margin-top: 12px; display: block; }
+  #exam { border-style: solid; }
+  @media (max-width: 640px) {
+    .dgrid, .switches, .qz-opts { grid-template-columns: minmax(0, 1fr); }
+    .recipe { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .recipe > p { margin-bottom: 8px; }
+    .srow { grid-template-columns: minmax(0, 1fr) 110px; }
+    .srow .strack { grid-column: 1 / -1; grid-row: 2; }
+    .hrow { grid-template-columns: minmax(0, 1fr) 50px; }
+    .hrow .htrack { grid-column: 1 / -1; grid-row: 2; }
+    .plain-card { padding: 16px; }
+  }
+
+  .symtab table { font-size: 0.88rem; }
+  .symtab td, .symtab th { white-space: normal; vertical-align: top; text-align: left; }
+  .symtab td.sym { font: 600 1.1rem var(--display); white-space: nowrap; }
+  .symtab td:nth-child(2) { color: var(--muted); font-style: italic; white-space: nowrap; }
+  .symtab td:nth-child(3) { font-weight: 600; }
+  .trio { display: grid; gap: 14px; }
+  .family { display: grid; gap: 6px; justify-items: start; }
+  .fam { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--paper); display: grid; gap: 2px; min-width: 260px; }
+  .fam b { font: 600 1rem var(--display); }
+  .fam span { font-size: 0.85rem; } .fam small { color: var(--muted); }
+  .fam.r-fam { border-color: var(--rev); box-shadow: inset 3px 0 0 var(--rev); }
+  .family .arrow { font: 500 0.8rem var(--mono); color: var(--muted); padding-left: 18px; }
+  .family .arrow::before { content: "↓  "; }
+  @media (max-width: 640px) { .fam { min-width: 0; width: 100%; } }
+  .map { margin: 4px 0; font-size: 0.88rem; }
+  .map td, .map th { white-space: normal; text-align: left; vertical-align: top; }
+
+  /* collapsible cards and quizzes */
+  [data-fold] > .pc-head, [data-fold] > .quiz-head { cursor: pointer; user-select: none; }
+  [data-fold] > .pc-head::after, [data-fold] > .quiz-head::after { content: "+"; margin-left: auto; font: 500 1.1rem var(--mono); color: var(--muted); padding-left: 10px; }
+  .open > .pc-head::after, .open > .quiz-head::after { content: "−"; }
+  .plain-card[data-fold] > .pc-head:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .plain-card.closed > :not(.pc-head) { display: none; }
+  .plain-card.closed { padding-block: 14px; }
+  .quiz.closed > :not(.quiz-head) { display: none; }
+  .quiz-head .quiz-score:empty { display: none; }
+  .fold-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  #toTop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 5;
+    font: 600 0.85rem var(--body); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #toTop.show { opacity: 1; pointer-events: auto; }
+  .decoder-big.closed > :not(.pc-head) { display: none; }
+  .term.closed .facets { display: none; }
+  [data-fold] > h4 { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  [data-fold] > h4::after { content: "+ details"; margin-left: auto; font: 500 0.75rem var(--mono); color: var(--muted); }
+  .term.open > h4::after { content: "− hide"; }
+  .fold-end { display: flex; margin: 14px 0 0 auto; align-items: center; gap: 6px; font: 600 0.8rem var(--body); color: var(--muted);
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .fold-end:hover { color: var(--ink); border-color: var(--muted); }
+  .fold-end b { font: 500 1rem var(--mono); line-height: 1; }
+  .quiz > .fold-end { display: inline-flex; margin: 10px 0 0 8px; float: right; }
+  /* code section */
+  .codebox { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+  .codefile { font: 600 0.75rem var(--mono); color: var(--muted); background: var(--tint); padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  pre.code { margin: 0; padding: 12px 14px; overflow-x: auto; font: 0.8rem/1.55 var(--mono); background: var(--card); color: var(--ink); tab-size: 4; }
+  pre.code .l { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 3.2em; text-indent: -3.2em; min-height: 1.55em; }
+  pre.code .ln { display: inline-block; width: 3.2em; text-indent: 0; color: var(--muted); opacity: 0.7; user-select: none; }
+  pre.code .kw { color: var(--rev); font-weight: 600; }
+  pre.code .cm { color: var(--muted); font-style: italic; }
+  .links { font-size: 0.85rem; color: var(--muted); margin: 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+  .flow span { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--tint); font-family: var(--mono); font-size: 0.8rem; line-height: 1.35; }
+  .flow small { font-family: var(--body); color: var(--muted); }
+  .flow i { font-style: normal; color: var(--muted); }
+  /* ---- additions for the volleyball guide ---- */
+  .flow { margin-top: 4px; }
+  .demo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+  .panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .pane { display: grid; gap: 6px; min-width: 0; }
+  .pane .eyebrow { color: var(--ink); }
+  .pane svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; touch-action: none; }
+  .court-floor { fill: var(--rev); fill-opacity: 0.22; }
+  .court-line { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .court-net { stroke: var(--ink); stroke-width: 4; }
+  .court-attack { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .ballmark { fill: #ffd21f; stroke: var(--ink); stroke-width: 2; }
+  .ballmark.out { fill: var(--loss); }
+  #camSvg { cursor: crosshair; }
+  .verdict { font: 600 1.2rem var(--display); }
+  .verdict .in { color: var(--good); } .verdict .outw { color: var(--loss); }
+  @media (max-width: 640px) { .panes { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="tape" aria-label="Key facts">
+  <span>VOLLEYBALL CV LAB · PHASE 1:</span>
+  <span>court <b>18 × 9 m</b></span>
+  <span>best racket-sport ball tracker: mAP@50 <b>71–83%</b></span>
+  <span>tennis line calls: <b>99.4%</b> overall, <span class="dn">81.8%</span> near the line</span>
+  <span>Codespaces: <b>180</b> core-hours/month, <span class="dn">no GPU</span></span>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Volleyball CV lab · study guide for new team members</span>
+    <h1>Volleyball CV study guide</h1>
+    <p class="lede">The reading list and model notes, explained plainly: what each term means, how the Phase 1 pipeline fits together, what the articles actually show, and the questions people will ask you. Story first, math last.</p>
+    <div class="meta">
+      <span>Sources: <a href="articles.html">Articles</a> (8 summaries) and <a href="models.html">Models</a> (desk research, Nov 2026)</span>
+      <span>Nothing here has been run on our footage yet; numbers are as the authors report them</span>
+      <span><a href="../">Lab notes home</a> · <a href="roadmap.html">Roadmap</a></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Contents">
+      <span class="eyebrow">Contents</span>
+      <ol>
+        <li><a href="#pitch">The project in one minute</a></li>
+        <li><a href="#ideas">Six ideas to own</a></li>
+        <li><a href="#feel">Feel the court mapping</a></li>
+        <li><a href="#plain">Terms &amp; formulas, dumbed down</a></li>
+        <li><a href="#glossary">Glossary</a></li>
+        <li><a href="#numbers">The numbers, explained</a></li>
+        <li><a href="#articles">The eight articles</a></li>
+        <li><a href="#questions">Tough questions</a></li>
+        <li><a href="#words">Say this, not that</a></li>
+        <li><a href="#formulas">Formula sheet</a></li>
+        <li><a href="#sources">Who said what</a></li>
+        <li><a href="#drill">Flashcard drill</a></li>
+        <li><a href="#exam-sec">Final exam</a></li>
+      </ol>
+      <span class="tally" id="quizTally"></span>
+    </nav>
+
+    <main>
+      <!-- 1 -->
+      <section id="pitch">
+        <div class="sec-head">
+          <span class="eyebrow">Section 1</span>
+          <h2>The project in one minute</h2>
+          <p>If someone asks "what are you working on?", say these five sentences.</p>
+        </div>
+        <div class="pitch">
+          <ol>
+            <li class="say">We want a computer to make volleyball calls and give coaching feedback from ordinary video, starting with one camera and one clear rule.</li>
+            <li class="say">Phase 1 is the foundation: find the court, the players and the ball in every frame, and keep track of who is who.</li>
+            <li class="say">The ball is the hard part: small, fast and blurred. Research on tennis and badminton shows that models which look at several frames at once, like <strong>TrackNet</strong>, work best.</li>
+            <li class="say">Mapping the camera picture onto a flat, top-down court, called a <strong>homography</strong>, tells us where the ball landed, and so whether it was in or out.</li>
+            <li class="say">We start with existing open models on free CPU time in Codespaces, measure speed and accuracy on our own clips, and ask the grant for GPU credits to fine-tune.</li>
+          </ol>
+        </div>
+        <div class="flow" aria-label="Phase 1 pipeline">
+          <span>footage<br><small>fixed camera clips</small></span><i>→</i>
+          <span>court<br><small>4 corners → homography</small></span><i>→</i>
+          <span>players<br><small>detector + tracker</small></span><i>→</i>
+          <span>ball<br><small>TrackNet-style, multi-frame</small></span><i>→</i>
+          <span>measure<br><small>speed, misses, id switches</small></span>
+        </div>
+        <p class="note">Phase 2 adds ball trajectory and rule automation; Phase 3 explores real time and multiple cameras. See the <a href="roadmap.html">roadmap</a>.</p>
+        <div class="quiz" data-quiz="pitch"></div>
+      </section>
+
+      <!-- 2 -->
+      <section id="ideas">
+        <div class="sec-head">
+          <span class="eyebrow">Section 2</span>
+          <h2>Six ideas to own</h2>
+          <p>Each is a plain observation, its technical name, then the evidence from our reading.</p>
+        </div>
+        <div class="ideas">
+          <div class="idea">
+            <span class="tag">Small-object tracking</span>
+            <h3>The ball is the hard part</h3>
+            <p>Players are big and slow; the ball is a few pixels wide, moves fast, blurs and hides behind arms and the net. A detector that looks at one frame at a time often loses it.</p>
+            <p class="ev">Evidence: in RacketVision the best ball tracker (TrackNetV3, 4 frames) reaches mAP@50 of 71–83%. Player detectors on COCO are a different, easier problem. A TrackNetV3 fine-tuned on beach volleyball already exists.</p>
+          </div>
+          <div class="idea">
+            <span class="tag">Pipeline</span>
+            <h3>In or out is four jobs, not one model</h3>
+            <p>Find the ball in every frame; map the image to a top-down court; find the frame where it lands; compare the landing point with the lines. Each step already has tools.</p>
+            <p class="ev">Evidence: our model notes. VolleyVision, a thesis project, got as far as ball tracking and court detection and listed an in/out referee as unfinished future work.</p>
+          </div>
+          <div class="idea">
+            <span class="tag">Homography / monocular limits</span>
+            <h3>A flat map only works on the floor</h3>
+            <p>One camera can't tell how high the ball is. But the landing point is on the floor, and for the floor a flat map is exact enough.</p>
+            <p class="ev">Evidence: a single-camera tennis line-calling study reports 99.4% accuracy on 394 bounces, but only 81.8% on the 11 near the line. Close calls are where it gets hard.</p>
+          </div>
+          <div class="idea">
+            <span class="tag">Multi-object tracking vs re-identification</span>
+            <h3>Tracking is not naming</h3>
+            <p>A tracker keeps "player 7" as player 7 from frame to frame. It doesn't know player 7 is Kiran. Names need jersey numbers or appearance matching.</p>
+            <p class="ev">Evidence: on SportsMOT, ByteTrack scores 64.1 HOTA because similar-looking players get mixed up. SportsJumpMotion (CVPR 2025) labels volleyball players by jersey, including during jumps.</p>
+          </div>
+          <div class="idea">
+            <span class="tag">Licensing</span>
+            <h3>Free to try isn't free to sell</h3>
+            <p>Some models can be used anywhere; others require you to open-source everything built with them if you offer a service.</p>
+            <p class="ev">Evidence: Ultralytics YOLO (including YOLO26) is AGPL-3.0. RF-DETR (Nano–Large), D-FINE, RTMDet, RTMPose and SAM 2 are Apache 2.0.</p>
+          </div>
+          <div class="idea">
+            <span class="tag">Evaluation design</span>
+            <h3>Score a referee like a referee</h3>
+            <p>"Accuracy" alone hides a lot. A call system should be scored per type of call, against real referees, with confidence and speed.</p>
+            <p class="ev">Evidence: FoulMFNet reports 87.3% over five foul types, agreement with FIFA referees of κ = 0.82, and 127 ms median latency. The weaker VAR papers report much less.</p>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="ideas"></div>
+      </section>
+
+      <!-- 3 -->
+      <section id="feel">
+        <div class="sec-head">
+          <span class="eyebrow">Section 3</span>
+          <h2>Feel the court mapping</h2>
+          <p>Drag the ball's landing spot in the camera view (left). The homography moves it onto the top-down court (right) and makes the call. Watch how much floor one pixel covers near the far line.</p>
+        </div>
+        <div class="demo">
+          <div class="panes">
+            <div class="pane">
+              <span class="eyebrow">Camera view (what the video sees)</span>
+              <svg id="camSvg" viewBox="0 0 320 260" role="img" aria-label="Volleyball court seen from behind one end line, in perspective. Drag the yellow ball to move its landing point."></svg>
+            </div>
+            <div class="pane">
+              <span class="eyebrow">Top-down court (after the homography)</span>
+              <svg id="topSvg" viewBox="0 0 320 200" role="img" aria-label="The same court seen from above, 18 by 9 metres, with the mapped landing point."></svg>
+            </div>
+          </div>
+          <div class="presets" role="group" aria-label="Landing presets">
+            <button class="chip" type="button" data-x="4.5" data-y="4.5">Middle of our half</button>
+            <button class="chip" type="button" data-x="17.85" data-y="8.85">Deep far corner</button>
+            <button class="chip" type="button" data-x="4" data-y="9.12">Just past the sideline</button>
+            <button class="chip" type="button" data-x="18.04" data-y="4.5">Just past the far line</button>
+          </div>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <p class="readout" id="mapRead"></p>
+        </div>
+        <p class="note">Simplified: lines count as "in" (FIVB), but this demo treats the ball as a point. A real system also accounts for the ball's footprint (about 21 cm across) and for errors in where the corners were marked.</p>
+        <div class="quiz" data-quiz="feel"></div>
+      </section>
+
+      <!-- 4 -->
+      <section id="plain">
+        <div class="sec-head">
+          <span class="eyebrow">Section 4</span>
+          <h2>Terms &amp; formulas, dumbed down</h2>
+          <p>Every abbreviation in the reading, how to say it and what it means; then the ideas people mix up; then each formula rebuilt from an everyday picture, with real numbers.</p>
+        </div>
+        <div class="fold-tools">
+          <button class="chip" type="button" id="expandCards">Expand all cards</button>
+          <button class="chip" type="button" id="collapseCards">Collapse all cards</button>
+        </div>
+        <div class="decoder-big" id="symbols">
+          <div class="pc-head"><span class="eyebrow">The whole cast of abbreviations (24): what they're called and how to say them</span></div>
+          <div class="tbl symtab">
+            <table>
+              <thead><tr><th>Term</th><th>Say it</th><th>Name</th><th>What it means here</th></tr></thead>
+              <tbody>
+              <tr><td class="sym">CV</td><td>"see-vee"</td><td>computer vision</td><td>Getting a computer to understand images and video.</td></tr>
+              <tr><td class="sym">IoU</td><td>"eye-oh-you"</td><td>intersection over union</td><td>How much a predicted box overlaps the true box, 0 to 1.</td></tr>
+              <tr><td class="sym">AP, mAP</td><td>"A-P", "em-A-P"</td><td>(mean) average precision</td><td>The standard detector score: precision averaged over recall levels, then over classes.</td></tr>
+              <tr><td class="sym">mAP@50</td><td>"em-A-P at fifty"</td><td>mAP with IoU ≥ 0.5</td><td>A detection counts as right if it overlaps the truth by at least half.</td></tr>
+              <tr><td class="sym">COCO</td><td>"KO-ko"</td><td>Common Objects in Context</td><td>The everyday-photo benchmark most detector scores come from. Not sports.</td></tr>
+              <tr><td class="sym">MDE</td><td>"em-dee-ee"</td><td>mean distance error</td><td>Average gap, in pixels, between predicted and true ball position.</td></tr>
+              <tr><td class="sym">PCK@0.2</td><td>"P-C-K at point two"</td><td>percentage of correct keypoints</td><td>Share of keypoints within 0.2 × the object's size of the truth.</td></tr>
+              <tr><td class="sym">HOTA</td><td>"HOE-tuh"</td><td>higher-order tracking accuracy</td><td>One tracking score that balances finding objects and keeping their ids right.</td></tr>
+              <tr><td class="sym">MOT</td><td>"em-oh-tee"</td><td>multi-object tracking</td><td>Following many objects at once and keeping each one's id.</td></tr>
+              <tr><td class="sym">ReID</td><td>"ree-eye-dee"</td><td>re-identification</td><td>Recognizing the same person again after they were lost.</td></tr>
+              <tr><td class="sym">NMS</td><td>"en-em-ess"</td><td>non-maximum suppression</td><td>Removing duplicate boxes around the same object. Soft-NMS lowers their scores instead.</td></tr>
+              <tr><td class="sym">FPS</td><td>"eff-pee-ess"</td><td>frames per second</td><td>Speed. Video is usually 25–60 FPS; real time means keeping up.</td></tr>
+              <tr><td class="sym">ms</td><td>"milliseconds"</td><td>latency</td><td>Time to process one frame or one decision. 1.7 ms ≈ 590 FPS for the model alone.</td></tr>
+              <tr><td class="sym">H</td><td>"aitch"</td><td>homography matrix</td><td>A 3×3 table of numbers that maps the image plane to the court plane.</td></tr>
+              <tr><td class="sym">κ</td><td>"KAP-uh"</td><td>Cohen's kappa</td><td>Agreement between two raters, corrected for agreeing by luck.</td></tr>
+              <tr><td class="sym">p<sub>o</sub>, p<sub>e</sub></td><td>"p-oh", "p-ee"</td><td>observed / expected agreement</td><td>How often raters agreed, and how often they would by chance.</td></tr>
+              <tr><td class="sym">χ²</td><td>"KAI-squared"</td><td>chi-squared test</td><td>Checks whether two groups' counts differ more than chance would explain.</td></tr>
+              <tr><td class="sym">p</td><td>"pee"</td><td>p-value</td><td>How surprising the result would be if there were no real difference.</td></tr>
+              <tr><td class="sym">ADE / FDE</td><td>"A-D-E", "F-D-E"</td><td>average / final displacement error</td><td>Trajectory prediction error, averaged over the path or at its end.</td></tr>
+              <tr><td class="sym">PSNR, SSIM</td><td>"P-S-N-R", "S-sim"</td><td>image quality scores</td><td>How close an enhanced (deblurred, brightened) image is to a clean one.</td></tr>
+              <tr><td class="sym">T-CNN</td><td>"tube C-N-N"</td><td>tube convolutional neural network</td><td>A video network that looks at "tubes" of pixels through space and time.</td></tr>
+              <tr><td class="sym">GPU</td><td>"gee-pee-you"</td><td>graphics processing unit</td><td>The chip that makes training fast. Codespaces doesn't have one.</td></tr>
+              <tr><td class="sym">AGPL</td><td>"A-G-P-L"</td><td>Affero GPL licence</td><td>Use it as a service and you must share your whole source code.</td></tr>
+              <tr><td class="sym">SOTA</td><td>"SO-tuh"</td><td>state of the art</td><td>The best published result. Usually measured on someone else's data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="trio">
+          <article class="plain-card" id="why-ball">
+            <div class="pc-head"><span class="step">?</span><h3>Why does the ball need its own kind of model?</h3></div>
+            <p class="picture"><b>In one line:</b> a ball is tiny, fast and often blurred into a streak, so in a single frame it barely looks like a ball. Its <em>motion</em> is the giveaway.</p>
+            <p>TrackNet takes several frames stacked together and outputs a <b>heatmap</b>: a glow where the ball probably is. Seeing frames before and after lets it find the ball even when one frame shows only a smear.</p>
+            <div class="recipe">
+              <div>1 frame</div><p>Standard detectors (YOLO, RF-DETR). Great for players; weak on a blurred ball.</p>
+              <div>3–4 frames</div><p>TrackNet family. RacketVision's best tracker used 4 frames.</p>
+              <div>+ background</div><p>A "background median" image (the empty scene) makes the moving ball stand out. Works best with a fixed camera.</p>
+              <div>+ repair</div><p>TrackNetV3's InpaintNet fills in frames where the ball is hidden.</p>
+            </div>
+            <p class="takeaway">Players are found by how they look; the ball is found by how it moves.</p>
+          </article>
+
+          <article class="plain-card" id="detect-track-name">
+            <div class="pc-head"><span class="step">?</span><h3>Detection, tracking, naming: what's the difference?</h3></div>
+            <p class="picture"><b>In one line:</b> detection says "there are 12 people in this frame"; tracking says "this is the same person as last frame"; naming says "that person is number 7, Kiran".</p>
+            <div class="family">
+              <div class="fam"><b>Detection</b><span>YOLO26, RF-DETR, D-FINE, RTMDet</span><small>boxes in each frame, no memory</small></div>
+              <div class="arrow">+ link boxes across frames</div>
+              <div class="fam"><b>Tracking (MOT)</b><span>ByteTrack, BoT-SORT, OC-SORT</span><small>stable ids, but ids can swap</small></div>
+              <div class="arrow">+ jersey numbers or appearance</div>
+              <div class="fam r-fam"><b>Naming (ReID)</b><span>jersey OCR, re-identification</span><small>"id 7 is Kiran", even after a rotation</small></div>
+            </div>
+            <p class="example"><b>Why it matters for us:</b> the 12-11 plan says "assign names to players as they rotate". That needs the third box, which none of our listed trackers does on its own.</p>
+            <p class="takeaway">A tracker gives everyone a number; something else has to give them a name.</p>
+          </article>
+
+          <article class="plain-card" id="fine-tune">
+            <div class="pc-head"><span class="step">?</span><h3>What does "fine-tuned" mean, and why does it need a GPU?</h3></div>
+            <p class="picture"><b>In one line:</b> fine-tuning takes a model already trained on lots of general images and keeps training it a little on <em>our</em> kind of footage, so it learns volleyball-specific details.</p>
+            <p>Running a model (inference) only does the forward calculation. Training repeats forward and backward passes millions of times, which is where a GPU is 10–100× faster than a CPU.</p>
+            <p class="example"><b>Our situation:</b> the beach-volleyball TrackNetV3 is someone else's fine-tune. Running it on clips is possible on Codespaces' CPUs; fine-tuning it on indoor footage is what the grant's GPU credits are for.</p>
+            <p class="takeaway">Inference = taking the exam. Fine-tuning = extra study. We can take exams on a CPU; studying needs a GPU.</p>
+          </article>
+
+          <article class="plain-card" id="licenses">
+            <div class="pc-head"><span class="step">?</span><h3>Why do licences matter for a research project?</h3></div>
+            <p class="picture"><b>In one line:</b> today it's research, but the kickoff left the door open to a service later. Some licences close that door unless everything is open-sourced.</p>
+            <div class="recipe">
+              <div>Apache 2.0</div><p>Use, change, sell. Keep the notice. RF-DETR (Nano–Large), D-FINE, RTMDet, RTMPose, SAM 2.</p>
+              <div>AGPL-3.0</div><p>Use freely, but offer it as a service and you must publish your whole source. Ultralytics YOLO, including YOLO26 and the models you train with it.</p>
+              <div>Other</div><p>RF-DETR XL/2XL (PML 1.0), SAM 3 (Meta SAM License): read before relying on them.</p>
+            </div>
+            <p class="takeaway">For open research, any of them is fine. For a possible product, prefer Apache 2.0 from the start.</p>
+          </article>
+        </div>
+        <div class="quiz" data-quiz="vocab"></div>
+
+        <!-- eq 1 -->
+        <article class="plain-card" id="eq-1">
+          <div class="pc-head"><span class="step">1</span><h3>A box is "right" if it overlaps the truth enough</h3></div>
+          <div class="eqline">IoU = area of overlap ÷ area of union</div>
+          <p class="picture"><b>Everyday picture:</b> two people trace the same player on tracing paper. Lay one sheet on the other. IoU is the shared area divided by the area either one covered.</p>
+          <figure class="viz">
+            <svg viewBox="0 0 640 150" role="img" aria-label="Two overlapping boxes: the true box and a predicted box shifted right; the overlap is shaded">
+              <rect x="180" y="20" width="160" height="110" class="cell"/>
+              <rect x="260" y="30" width="160" height="110" fill="none" stroke="var(--orig)" stroke-width="2.5"/>
+              <rect x="260" y="30" width="80" height="100" class="area-r"/>
+              <text x="182" y="14" class="lbl">true box (label)</text>
+              <text x="430" y="40" class="lbl o">predicted box</text>
+              <text x="300" y="86" class="lbl" text-anchor="middle">overlap</text>
+            </svg>
+            <figcaption>Overlap 80 × 100 = 8,000. Union = 17,600 + 17,600 − 8,000 = 27,200. IoU ≈ 0.29: not a match at the 0.5 threshold.</figcaption>
+          </figure>
+          <div class="recipe">
+            <div>overlap</div><p>Pixels both boxes cover.</p>
+            <div>union</div><p>Pixels either box covers (count the overlap once).</p>
+            <div>threshold</div><p>Most scores call IoU ≥ 0.5 a hit. That's the "@50" in mAP@50.</p>
+          </div>
+          <p class="example"><b>Why it bites for the ball:</b> a ball box might be 12 × 12 pixels. Shift the prediction 4 pixels sideways and IoU drops to 8×12 ÷ (144+144−96) = 0.5, already at the edge. That's why ball trackers are also scored by distance in pixels (MDE).</p>
+          <p class="takeaway">IoU is harsh on tiny objects: a few pixels off can turn a hit into a miss.</p>
+          <div class="quiz" data-quiz="p1"></div>
+        </article>
+
+        <!-- eq 2 -->
+        <article class="plain-card" id="eq-2">
+          <div class="pc-head"><span class="step">2</span><h3>mAP = how well the detector ranks real objects above false alarms</h3></div>
+          <div class="eqline">precision = hits ÷ all detections   recall = hits ÷ all real objects</div>
+          <p class="picture"><b>Everyday picture:</b> a lifeguard spotting swimmers. Precision: of all the times they shouted "swimmer!", how often was it one? Recall: of all the swimmers, how many did they spot? AP averages precision as you lower the bar for shouting.</p>
+          <div class="recipe">
+            <div>precision</div><p>Few false alarms → high.</p>
+            <div>recall</div><p>Few misses → high.</p>
+            <div>AP</div><p>Precision averaged across recall levels, for one class (e.g. "ball").</p>
+            <div>mAP</div><p>AP averaged across classes (ball, player, referee…).</p>
+            <div>@50 / COCO</div><p>@50 uses IoU 0.5. "COCO mAP" averages IoU thresholds 0.5–0.95: stricter, lower numbers.</p>
+          </div>
+          <p class="example"><b>Our numbers:</b> RacketVision's best ball tracker: mAP@50 71.1 (table tennis), 81.9 (tennis), 83.1 (badminton). Roboflow's detector table: RF-DETR 2XL 59.9 COCO mAP, YOLO26 XL 57.5. Different metrics and datasets, so don't compare those two lists directly.</p>
+          <p class="takeaway">A score only means something next to its metric and its dataset.</p>
+          <div class="quiz" data-quiz="p2"></div>
+        </article>
+
+        <!-- eq 3 -->
+        <article class="plain-card" id="eq-3">
+          <div class="pc-head"><span class="step">3</span><h3>MDE = on average, how many pixels off was the ball?</h3></div>
+          <div class="eqline">MDE = average over frames of √((x̂ − x)² + (ŷ − y)²)</div>
+          <p class="picture"><b>Everyday picture:</b> darts. Measure how far each dart landed from the bullseye and average. Hats (x̂) are the guesses; plain letters are the truth.</p>
+          <p class="example"><b>Our numbers:</b> RacketVision's best tracker averages 3.41 px (table tennis), 1.96 px (tennis), 1.54 px (badminton) at 1920 × 1080. A guess 3 px right and 4 px down is √(9 + 16) = 5 px off.</p>
+          <p class="takeaway">Pixels aren't centimetres: the same 2-pixel error is a few cm near the camera and much more at the far end (try it in Section 3).</p>
+          <div class="quiz" data-quiz="p3"></div>
+        </article>
+
+        <!-- eq 4 -->
+        <article class="plain-card" id="eq-4">
+          <div class="pc-head"><span class="step">4</span><h3>A homography turns the slanted picture into a flat map</h3></div>
+          <div class="eqline">[X·w, Y·w, w] = H · [x, y, 1]   (then divide by w)</div>
+          <p class="picture"><b>Everyday picture:</b> photograph a sheet of paper on a desk at an angle: it looks like a trapezoid. A "scan" app straightens it into a rectangle. That straightening is a homography.</p>
+          <div class="recipe">
+            <div>(x, y)</div><p>A pixel in the video frame.</p>
+            <div>(X, Y)</div><p>The same spot on the court, in metres.</p>
+            <div>H</div><p>A 3×3 table with 8 free numbers.</p>
+            <div>4 corners</div><p>Each known corner gives 2 equations, so 4 corners give the 8 needed to solve H.</p>
+            <div>÷ w</div><p>The division is what makes far things shrink: perspective.</p>
+          </div>
+          <p class="example"><b>Our numbers:</b> a volleyball court is 18 × 9 m. Click its 4 corners once per camera position, solve H, and every floor pixel gets court coordinates. A camera that pans or zooms changes H, which is why a fixed camera makes Phase 1 much easier.</p>
+          <p class="takeaway">Four clicks per camera turn pixels into metres, but only for points on the floor.</p>
+          <div class="quiz" data-quiz="p4"></div>
+        </article>
+
+        <!-- eq 5 -->
+        <article class="plain-card" id="eq-5">
+          <div class="pc-head"><span class="step">5</span><h3>The call: is the landing point inside the lines?</h3></div>
+          <div class="eqline">in ⇔ 0 ≤ X ≤ 18 and 0 ≤ Y ≤ 9   (metres, lines included)</div>
+          <p class="picture"><b>Everyday picture:</b> a parking space. You're parked "in" if your wheel touches the painted line or anything inside it.</p>
+          <div class="recipe">
+            <div>landing frame</div><p>Find when the ball hits the floor: a sudden change in direction and speed. Tennis work used trajectory features and a classifier.</p>
+            <div>landing point</div><p>Map that frame's ball position through H.</p>
+            <div>compare</div><p>Inside the 18 × 9 m rectangle, lines included (FIVB), = in.</p>
+          </div>
+          <p class="example"><b>Why close calls are hard:</b> the tennis study was 99.4% right on 394 bounces but 81.8% on the 11 near the line. Our success measure should report close calls separately (agreed proposal from the 11-27 meeting).</p>
+          <p class="takeaway">The rule is one line of code. Everything hard happens before it.</p>
+          <div class="quiz" data-quiz="p5"></div>
+        </article>
+
+        <!-- eq 6 -->
+        <article class="plain-card" id="eq-6">
+          <div class="pc-head"><span class="step">6</span><h3>Kappa = agreement beyond luck</h3></div>
+          <div class="eqline">κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>)</div>
+          <p class="picture"><b>Everyday picture:</b> two friends guess coin flips and "agree" half the time by pure luck. Kappa asks: how much better than luck did they agree, as a share of the room left above luck?</p>
+          <div class="recipe">
+            <div>p<sub>o</sub></div><p>Observed agreement: share of cases where both said the same thing.</p>
+            <div>p<sub>e</sub></div><p>Agreement you'd expect by chance from how often each says "correct".</p>
+            <div>κ = 0</div><p>No better than luck. κ = 1: perfect agreement.</p>
+          </div>
+          <p class="example"><b>Recomputed from the Retos VAR paper's Table 3 (10 matches):</b> the two systems agreed in 7 of 10, so p<sub>o</sub> = 0.70. The traditional system said "correct" 6 times, the AI system 9 times, so p<sub>e</sub> = 0.6 × 0.9 + 0.4 × 0.1 = 0.58. κ = (0.70 − 0.58) ÷ 0.42 = <b>0.286</b>, matching the paper. But note what it compares: two systems with each other, not either one with the truth.</p>
+          <p class="example"><b>FoulMFNet:</b> κ = 0.82 between the model and FIFA-certified referees, which is the comparison we'd want.</p>
+          <p class="takeaway">Always ask "kappa between whom?" Agreement with real referees is evidence; agreement between two systems isn't.</p>
+          <div class="quiz" data-quiz="p6"></div>
+        </article>
+
+        <!-- eq 7 -->
+        <article class="plain-card" id="eq-7">
+          <div class="pc-head"><span class="step">7</span><h3>Core-hours = hours × cores</h3></div>
+          <div class="eqline">hours per month = 180 ÷ cores</div>
+          <p class="picture"><b>Everyday picture:</b> a phone plan with 180 "data units". A bigger machine is a faster connection that burns units faster.</p>
+          <div class="hbars" id="coreBars"></div>
+          <p class="example"><b>Our numbers:</b> verified students get 180 core-hours a month. A 2-core machine runs 90 hours (about 3 a day); a 4-core, 45 hours (1.5 a day). No machine size has a GPU.</p>
+          <p class="takeaway">More team members = more free hours, but never a GPU.</p>
+          <div class="quiz" data-quiz="p7"></div>
+        </article>
+      </section>
+
+      <!-- 5 -->
+      <section id="glossary">
+        <div class="sec-head">
+          <span class="eyebrow">Section 5</span>
+          <h2>Glossary</h2>
+          <p>Each entry: the plain meaning, where it shows up in our project, the math if any, and a one-line answer if someone asks.</p>
+        </div>
+        <div class="gtools">
+          <div class="fold-tools"><button class="chip" type="button" id="expandTerms">Show all details</button><button class="chip" type="button" id="collapseTerms">Hide all details</button></div>
+          <input class="search" id="q" type="search" placeholder="Search terms, e.g. homography, ByteTrack, kappa" aria-label="Search the glossary">
+          <div class="cats" role="group" aria-label="Filter by topic">
+            <button class="chip" type="button" data-cat="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-cat="ball" aria-pressed="false">Ball</button>
+            <button class="chip" type="button" data-cat="court" aria-pressed="false">Court &amp; geometry</button>
+            <button class="chip" type="button" data-cat="players" aria-pressed="false">Players &amp; tracking</button>
+            <button class="chip" type="button" data-cat="events" aria-pressed="false">Pose &amp; events</button>
+            <button class="chip" type="button" data-cat="metrics" aria-pressed="false">Metrics</button>
+            <button class="chip" type="button" data-cat="data" aria-pressed="false">Data, licences &amp; compute</button>
+          </div>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="glist" id="glist"></div>
+        <p class="nohits" id="nohits" hidden>No terms match. Try a shorter word.</p>
+        <div class="quiz" data-quiz="glossary"></div>
+      </section>
+
+      <!-- 6 -->
+      <section id="numbers">
+        <div class="sec-head">
+          <span class="eyebrow">Section 6</span>
+          <h2>The numbers, explained</h2>
+          <p>The figures you'll hear quoted, each followed by how to read it. All are reported by the authors; none are ours yet.</p>
+        </div>
+        <h3>Ball tracking in racket sports (RacketVision)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Sport</th><th>mAP@50</th><th>MDE (px, 1080p)</th></tr></thead>
+          <tbody>
+            <tr><td>Table tennis</td><td>71.1</td><td>3.41</td></tr>
+            <tr><td>Tennis</td><td>81.9</td><td>1.96</td></tr>
+            <tr><td>Badminton</td><td>83.1</td><td>1.54</td></tr>
+          </tbody></table></div>
+        <p class="read"><b>How to read it:</b> best tracker = multi-scale TrackNetV3 with 4 frames plus a background-median image. Table tennis is hardest: the smallest, fastest ball. Volleyball's ball is bigger, but players block it more. Only 20% of frames were labeled.</p>
+
+        <h3>General detectors (Roboflow's 2026 ranking)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Model</th><th>Reported accuracy</th><th>Reported speed</th><th>Licence</th></tr></thead>
+          <tbody>
+            <tr><td>RF-DETR</td><td>59.9 COCO mAP (2XL)</td><td>2.3 ms (Nano, T4)</td><td>Apache 2.0 (Nano–Large)</td></tr>
+            <tr><td>YOLO26</td><td>57.5 mAP (XL); 40.9 (Nano)</td><td>1.7 ms (Nano, T4)</td><td class="fail">AGPL-3.0</td></tr>
+            <tr><td>YOLOv12</td><td>55.2 mAP (X)</td><td>11.8 ms (X)</td><td class="fail">AGPL-3.0</td></tr>
+            <tr><td>D-FINE</td><td>55.8 AP (X); 42.8 (Nano)</td><td>2.1 ms (Nano)</td><td>Apache 2.0</td></tr>
+            <tr><td>RTMDet</td><td>52.8 AP</td><td>300+ FPS (RTX 3090)</td><td>Apache 2.0</td></tr>
+          </tbody></table></div>
+        <p class="read"><b>How to read it:</b> vendor material (Roboflow makes RF-DETR), scored on COCO everyday photos with GPU timings. Useful for picking player and court detectors; says nothing about a small, blurred ball or about CPU speed in Codespaces.</p>
+
+        <h3>Close calls are the hard part (single-camera tennis line calling)</h3>
+        <div class="hbars" id="closeBars"></div>
+        <p class="read"><b>How to read it:</b> "99.4% accurate" sounds solved, but the 11 bounces near the line are the ones a referee needs help with, and there it's 81.8%. Only 11 cases, so that number is rough too.</p>
+
+        <h3>Volleyball data we can start from</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Dataset</th><th>What's labeled</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td>VNL-STES (CVPR 2025 workshop)</td><td>When and where 6 events happen: serve, receive, set, spike, block, score</td><td>8 matches, 1,028 rallies, 251k frames, 6,137 events</td></tr>
+            <tr><td>WASB-SBDT volleyball split (BMVC 2023)</td><td>Ball position per frame</td><td>1280 × 720 clips</td></tr>
+            <tr><td>SportsJumpMotion (CVPR 2025)</td><td>Jumps and jersey-based player identities</td><td>Basketball and volleyball; licence not yet checked</td></tr>
+          </tbody></table></div>
+        <p class="read"><b>How to read it:</b> no public volleyball dataset labels in/out or landing points. That's a gap we'd fill ourselves, and part of what we could publish.</p>
+        <div class="quiz" data-quiz="numbers"></div>
+      </section>
+
+      <!-- 7 -->
+      <section id="articles">
+        <div class="sec-head">
+          <span class="eyebrow">Section 7</span>
+          <h2>The eight articles</h2>
+          <p>One card per article: what it is, the takeaway for us, and how much to trust it. Full summaries are on the <a href="articles.html">Articles</a> page.</p>
+        </div>
+        <div class="trio" id="artCards"></div>
+        <div class="quiz" data-quiz="articles"></div>
+      </section>
+
+      <!-- 8 -->
+      <section id="questions">
+        <div class="sec-head">
+          <span class="eyebrow">Section 8</span>
+          <h2>Tough questions</h2>
+          <p>Questions an advisor, a dean or a new recruit is likely to ask, with answers to give in your own words.</p>
+        </div>
+        <div class="qa-tools">
+          <button class="chip" type="button" id="openAll">Open all</button>
+          <button class="chip" type="button" id="closeAll">Close all</button>
+        </div>
+        <div class="qa">
+          <details><summary><span>Why volleyball and not football or cricket?</span><span class="lvl">scope</span></summary>
+            <div class="ans">
+              <p>Fewer rules and fewer players on court, a small fixed court with clear lines, and footage we can film ourselves. That makes it a good first sport to automate.</p>
+              <p>Say: "Volleyball lets us test the full pipeline on a small, well-defined problem before we generalize."</p>
+            </div></details>
+          <details><summary><span>Hawk-Eye already does line calls. What's new?</span><span class="lvl">novelty</span></summary>
+            <div class="ans">
+              <p>Elite systems use many calibrated cameras (Bolt6 and Hawk-Eye were used at Paris 2024). We found no open, single-camera volleyball in/out system with published accuracy.</p>
+              <p>Say: "We're not inventing the models. What's new is an open, single-camera pipeline for volleyball, measured honestly, especially on close calls."</p>
+            </div></details>
+          <details><summary><span>Why not just use YOLO for everything?</span><span class="lvl">model choice</span></summary>
+            <div class="ans">
+              <ul>
+                <li>One frame at a time is weak for a small, blurred ball; multi-frame trackers (TrackNet) are built for it.</li>
+                <li>YOLO is AGPL-3.0, which matters if a service follows.</li>
+              </ul>
+              <p>Say: "YOLO26 is a fine baseline for players. For the ball we compare it with a TrackNet-style tracker."</p>
+            </div></details>
+          <details><summary><span>Can one camera really tell if the ball was in?</span><span class="lvl">method limits</span></summary>
+            <div class="ans">
+              <p>For the landing point, mostly yes: it's on the floor, so a homography maps it exactly. One camera can't measure height, so calls like antenna touches need more. And accuracy near the line drops, as the tennis study shows (81.8% on near-line bounces).</p>
+              <p>Say: "A single camera is enough for where the ball lands. We'll report close calls separately because that's where it's weakest."</p>
+            </div></details>
+          <details><summary><span>The Retos paper says AI improved accuracy from 70% to 85%. Can we cite that?</span><span class="lvl">evidence</span></summary>
+            <div class="ans">
+              <p>Only with heavy caveats. It's 100 decisions at a local youth tournament; the models and training data aren't described; part of the evaluation is a player questionnaire; and its kappa of 0.286 compares two systems with each other, not with the truth.</p>
+              <p>Say: "It's an early design paper. For evaluation methods we follow FoulMFNet, which compares against certified referees."</p>
+            </div></details>
+          <details><summary><span>How do you know who is who after a rotation?</span><span class="lvl">players</span></summary>
+            <div class="ans">
+              <p>Trackers like ByteTrack keep ids frame to frame but can swap similar-looking players, especially through jumps and occlusion. Naming needs jersey-number recognition or re-identification on top.</p>
+              <p>Say: "Tracking gives stable numbers; jersey recognition turns numbers into names. SportsJumpMotion has volleyball data for exactly that."</p>
+            </div></details>
+          <details><summary><span>Why ask for GPU money if Codespaces is free?</span><span class="lvl">grant</span></summary>
+            <div class="ans">
+              <p>Codespaces gives each student 180 core-hours a month on CPU only. That's enough to run models on short clips, not to train or fine-tune them.</p>
+              <p>Say: "Free CPU time covers our first benchmarks. Fine-tuning ball and player models on indoor volleyball needs GPU time, which is what we're requesting."</p>
+            </div></details>
+          <details><summary><span>Where do you get footage you're allowed to use?</span><span class="lvl">data &amp; ethics</span></summary>
+            <div class="ans">
+              <p>YouTube's terms forbid downloading. Options: public research datasets (VNL-STES, WASB-SBDT), Creative Commons videos, asking owners, YouTube's Researcher Program, or filming our own matches with consent.</p>
+              <p>Say: "We record every clip's source and licence, and we plan to film our own matches with a fixed camera and player consent."</p>
+            </div></details>
+          <details><summary><span>Beyond volleyball: where else could this pipeline apply?</span><span class="lvl">beyond the project</span></summary>
+            <div class="ans">
+              <p>Any sport with a flat court and a small ball: tennis, badminton, pickleball, beach volleyball. The insect-tracking paper shows the same detect-and-track idea on cheap field hardware. Caveat: each sport needs its own labeled footage and rules.</p>
+              <p>Say: "The pipeline transfers; the labels and rules don't. That's why we start with one sport."</p>
+            </div></details>
+        </div>
+        <div class="quiz" data-quiz="questions"></div>
+      </section>
+
+      <!-- 9 -->
+      <section id="words">
+        <div class="sec-head">
+          <span class="eyebrow">Section 9</span>
+          <h2>Say this, not that</h2>
+          <p>Small wording slips invite hard follow-up questions.</p>
+        </div>
+        <div class="pairs">
+          <div class="pair"><div class="no">"Our model detects the ball with 83% accuracy."</div><div class="yes">"A published tracker reports 83.1 mAP@50 on badminton. We haven't measured volleyball yet."</div></div>
+          <div class="pair"><div class="no">"We built a line-calling AI."</div><div class="yes">"We're assembling a pipeline from existing open models and measuring it on volleyball."</div></div>
+          <div class="pair"><div class="no">"The tracker identifies the players."</div><div class="yes">"The tracker keeps ids; naming players needs jersey recognition on top."</div></div>
+          <div class="pair"><div class="no">"YOLO is free, so it's fine."</div><div class="yes">"YOLO is free for open research; a hosted service would need open-sourcing or a paid licence."</div></div>
+          <div class="pair"><div class="no">"Single-camera line calling is 99% accurate."</div><div class="yes">"One tennis study reports 99.4% overall but 81.8% near the line."</div></div>
+          <div class="pair"><div class="no">"Studies show AI referees are better."</div><div class="yes">"One study (FoulMFNet) reports κ = 0.82 agreement with certified referees; others are much weaker."</div></div>
+          <div class="pair"><div class="no">"We'll do it in real time."</div><div class="yes">"Phase 1 is recorded video; real time is a Phase 3 question."</div></div>
+        </div>
+        <div class="quiz" data-quiz="words"></div>
+      </section>
+
+      <!-- 10 -->
+      <section id="formulas">
+        <div class="sec-head">
+          <span class="eyebrow">Section 10</span>
+          <h2>Formula sheet</h2>
+          <p>Every formula on this page, in the order the pipeline uses them.</p>
+        </div>
+        <div class="formulas">
+          <div class="f"><div class="fname">Intersection over union<small>box overlap</small></div><div class="fmath">\[ \text{IoU}(A,B) = \frac{|A \cap B|}{|A \cup B|} \]</div></div>
+          <div class="f"><div class="fname">Precision and recall</div><div class="fmath">\[ P = \frac{TP}{TP+FP},\qquad R = \frac{TP}{TP+FN} \]</div></div>
+          <div class="f"><div class="fname">Average precision<small>area under the precision–recall curve</small></div><div class="fmath">\[ \text{AP} = \int_0^1 P(R)\,dR,\qquad \text{mAP} = \frac{1}{C}\sum_{c=1}^{C}\text{AP}_c \]</div></div>
+          <div class="f"><div class="fname">Mean distance error<small>N frames</small></div><div class="fmath">\[ \text{MDE} = \frac{1}{N}\sum_{i=1}^{N}\sqrt{(\hat x_i-x_i)^2+(\hat y_i-y_i)^2} \]</div></div>
+          <div class="f"><div class="fname">Homography<small>image (x, y) → court (X, Y)</small></div><div class="fmath">\[ \begin{bmatrix} X' \\ Y' \\ w \end{bmatrix} = H\begin{bmatrix} x \\ y \\ 1 \end{bmatrix},\qquad X = \frac{X'}{w},\ Y = \frac{Y'}{w} \]</div></div>
+          <div class="f"><div class="fname">In / out<small>18 × 9 m, lines are in</small></div><div class="fmath">\[ \text{in} \iff 0 \le X \le 18 \ \text{and}\ 0 \le Y \le 9 \]</div></div>
+          <div class="f"><div class="fname">Cohen's kappa</div><div class="fmath">\[ \kappa = \frac{p_o - p_e}{1 - p_e} \]</div></div>
+          <div class="f"><div class="fname">Codespaces hours</div><div class="fmath">\[ \text{hours/month} = \frac{180\ \text{core-hours}}{\text{cores}} \]</div></div>
+        </div>
+        <div class="quiz" data-quiz="formulas"></div>
+      </section>
+
+      <!-- 11 -->
+      <section id="sources">
+        <div class="sec-head">
+          <span class="eyebrow">Section 11</span>
+          <h2>Who said what</h2>
+          <p>If someone asks "where does that come from?", name this source.</p>
+        </div>
+        <div class="refs">
+          <div class="ref"><b>RacketVision (2025)</b><span>Ball and racket benchmark for three racket sports; multi-frame TrackNetV3 with a background median tracks the ball best.</span></div>
+          <div class="ref"><b>Roboflow blog (2026)</b><span>Ranks general detectors: RF-DETR, YOLO26, YOLOv12, D-FINE, RTMDet and more, with licences.</span></div>
+          <div class="ref"><b>SportsFirst blog (2026)</b><span>Sports vision is a pipeline: detector + tracker + pose/segmentation/actions; measure correction cost.</span></div>
+          <div class="ref"><b>Xue &amp; Gao (2026), FoulMFNet</b><span>Football foul recognition; the model for how to evaluate rule calls (κ with referees, latency).</span></div>
+          <div class="ref"><b>Zhekambayeva et al. (2024)</b><span>AI VAR design for team sports; useful tiling idea, weak evidence.</span></div>
+          <div class="ref"><b>Zaken et al. (2025)</b><span>T-CNN-based VAR for football; abstract only, no public numbers.</span></div>
+          <div class="ref"><b>Bjerge et al. (2022)</b><span>Real-time insect tracking on cheap field hardware; track-level evaluation.</span></div>
+          <div class="ref"><b>Mo et al. (2025)</b><span>Review of deblurring and low-light enhancement for car cameras; relevant to blurred balls and dim gyms.</span></div>
+          <div class="ref"><b>Huang et al. (2019), TrackNet</b><span>Multi-frame heatmap network for tiny, fast balls. (From our model notes.)</span></div>
+          <div class="ref"><b>Zhang et al. (2022), ByteTrack</b><span>Fast multi-object tracker that also uses low-confidence detections. (Model notes.)</span></div>
+          <div class="ref"><b>Cui et al. (2023), SportsMOT</b><span>Sports tracking benchmark; ByteTrack 64.1 HOTA. (Model notes.)</span></div>
+          <div class="ref"><b>Nguyen et al. (2025), VNL-STES</b><span>Volleyball event-spotting benchmark. (Dataset notes.)</span></div>
+        </div>
+        <p class="note">Not in our notes' reference lists: the kappa interpretation scale ("fair", "substantial") comes from Landis &amp; Koch (1977). Cite it if we use those words in a paper.</p>
+        <div class="quiz" data-quiz="sources"></div>
+      </section>
+
+      <!-- 12 -->
+      <section id="drill">
+        <div class="sec-head">
+          <span class="eyebrow">Section 12</span>
+          <h2>Flashcard drill</h2>
+          <p>Say the plain meaning out loud before you reveal it. Cards come from the glossary, filtered by the same topic chips.</p>
+        </div>
+        <div class="card-q" id="card">
+          <span class="eyebrow" id="cardCat"></span>
+          <div class="front" id="cardFront"></div>
+          <div class="back" id="cardBack" hidden></div>
+          <div class="card-actions">
+            <button class="btn" type="button" id="reveal">Reveal</button>
+            <button class="btn ghost" type="button" id="gotIt" hidden>I knew it</button>
+            <button class="btn ghost" type="button" id="next">Next card</button>
+          </div>
+          <span class="score" id="score"></span>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section id="exam-sec">
+        <div class="sec-head">
+          <span class="eyebrow">Section 13</span>
+          <h2>Final exam</h2>
+          <p>Fifteen questions drawn at random from every mini quiz on this page. Aim for 12 or more. "New exam" draws a fresh set.</p>
+        </div>
+        <div class="quiz" id="exam"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // ---------- Glossary data: [cat, term, aka, plain, inProject, math (TeX or ""), ifAsked] ----------
+  var G = [
+    ["ball", "TrackNet", "V1–V5", "A family of networks that takes several video frames at once and outputs a heatmap of where a tiny, fast ball is.", "Our first choice for the ball. A TrackNetV3 fine-tuned on beach volleyball exists; RacketVision's best tracker is TrackNetV3.", "", "\"It's built for small, fast balls by looking at motion across frames, not one picture.\""],
+    ["ball", "Heatmap", "", "An image-sized grid of scores, glowing where the object probably is. The peak is the guess.", "TrackNet outputs a heatmap; we take the brightest spot as the ball's position.", "", "\"Instead of drawing a box, the model paints where the ball probably is.\""],
+    ["ball", "Multi-frame input", "frame stacking", "Feeding the model several consecutive frames together so it can see motion.", "RacketVision's best tracker used 4 frames.", "", "\"Motion is the ball's giveaway, so the model needs to see more than one frame.\""],
+    ["ball", "Background median", "", "An image of the empty scene, made by taking the middle value of each pixel over many frames. Moving things vanish from it.", "RacketVision fed it to the tracker as an extra input. Works best with our fixed camera.", "", "\"Subtracting the empty court makes the moving ball stand out.\""],
+    ["ball", "InpaintNet", "trajectory repair", "The part of TrackNetV3 that fills in the ball's path for frames where it's hidden.", "The beach-volleyball fine-tune didn't retrain this part.", "", "\"It guesses where the ball was while a player blocked it.\""],
+    ["ball", "Motion blur", "", "A fast object smears into a streak because it moves while the camera's shutter is open.", "Why spikes are hard. Deblurring (Mo et al. review) is a possible preprocessing fix.", "", "\"A spiked ball is a yellow streak, not a circle, in many frames.\""],
+    ["ball", "Occlusion", "", "When something blocks the view of the object: a player's arm, the net, another player.", "Blocks at the net and digs are where we expect the ball tracker to lose the ball.", "", "\"We'll score visible and hidden frames separately.\""],
+    ["ball", "WASB", "WASB-SBDT", "A strong published baseline for sports ball detection and tracking, with a volleyball data split.", "One of our two starter datasets; RacketVision also compared it.", "", "\"It gives us labeled volleyball ball positions to test on.\""],
+    ["court", "Homography", "perspective transform", "A 3×3 mapping between two flat planes, such as the floor in the video and a top-down court diagram.", "Phase 1 step 2: click 4 court corners, solve H, map every floor pixel to metres.", "\\( [X',Y',w]^T = H\\,[x,y,1]^T \\)", "\"It's the 'scan document' trick applied to the court floor.\""],
+    ["court", "Keypoints (court)", "", "Recognizable points on the court, like corners and line crossings, used to solve the homography automatically.", "We start by clicking 4 corners by hand; automatic court detection comes later.", "", "\"Four known points are enough to map the floor.\""],
+    ["court", "Top-down view", "bird's-eye view", "The court drawn as if seen from directly above, in real metres.", "Where we compare the landing point with the lines.", "", "\"It removes perspective so distances are real.\""],
+    ["court", "Landing detection", "bounce detection", "Finding the exact frame where the ball touches the floor, from a sudden change in its path.", "The step between ball tracking and the in/out call. Tennis work used trajectory features with a classifier.", "", "\"The ball's path bends sharply when it hits the floor.\""],
+    ["court", "In / out (FIVB)", "", "The ball is in if any part of it touches the court, including the boundary lines.", "Our proposed first rule; about 40% of FIVB video challenges before automated line calling.", "", "\"Lines are in, just like tennis.\""],
+    ["court", "Monocular", "single camera", "Using one camera. It can't measure depth or height directly.", "Our first setup. Fine for landing points on the floor; not for antenna or height calls.", "", "\"One camera sees the floor well enough; it can't see height.\""],
+    ["players", "Object detector", "", "A model that draws boxes around objects in one image and labels them.", "Players and the court: YOLO26, RF-DETR, D-FINE or RTMDet.", "", "\"It finds things in a frame but doesn't remember them.\""],
+    ["players", "YOLO", "YOLO11, YOLO26", "\"You Only Look Once\": a popular family of fast one-stage detectors from Ultralytics.", "A Phase 1 player baseline. AGPL-3.0.", "", "\"Fast and easy to train, but AGPL-licensed.\""],
+    ["players", "RF-DETR", "", "Roboflow's real-time transformer detector; first real-time model over 60 AP on COCO.", "An Apache 2.0 alternative to YOLO for players.", "", "\"Similar speed to YOLO, friendlier licence for the smaller sizes.\""],
+    ["players", "Tiling", "slicing", "Cutting a large frame into overlapping pieces so small objects stay big enough after resizing.", "The Retos paper split 4K frames into 3 overlapping tiles. Could help the ball.", "", "\"Shrinking 4K to 416 pixels erases a ball; tiles keep it.\""],
+    ["players", "Multi-object tracking", "MOT", "Linking detections across frames so each object keeps one id.", "Phase 1 step 3 for players.", "", "\"It turns boxes in frames into paths over time.\""],
+    ["players", "ByteTrack", "", "A fast, simple tracker that also uses low-confidence detections to keep tracks alive.", "Our default player tracker. No appearance model, so similar players can swap.", "", "\"A strong, fast baseline; we'll count its id switches.\""],
+    ["players", "BoT-SORT", "", "ByteTrack plus camera-motion compensation and optional appearance matching.", "If our camera moves, or id swaps are frequent.", "", "\"It's ByteTrack that copes better with camera pans.\""],
+    ["players", "Identity switch", "id switch", "When a tracker accidentally swaps two objects' ids.", "Our key tracking measure; one swap corrupts every statistic for both players.", "", "\"We count them over full rallies, not hand-picked clips.\""],
+    ["players", "Re-identification", "ReID", "Recognizing the same person again after losing them, from appearance or a jersey number.", "Needed to put names on players.", "", "\"Tracking gives numbers; ReID gives names.\""],
+    ["events", "Pose estimation", "keypoints", "Finding body joints (shoulders, elbows, knees) in an image.", "The coaching angle: RTMPose/RTMO via rtmlib.", "", "\"It turns a player into a stick figure we can measure.\""],
+    ["events", "Event spotting", "action spotting", "Finding when (and where) events like serves and spikes happen in video.", "VNL-STES labels 6 volleyball events, including score.", "", "\"It tells us when a rally ends and who scored.\""],
+    ["events", "T-CNN", "tube CNN", "A network that analyzes 'tubes' of video through space and time.", "Used by the Zaken et al. VAR paper.", "", "\"An option for Phase 2 event detection.\""],
+    ["events", "SAM 2", "", "Meta's model that follows an object through a video after one click.", "A labeling helper: click the ball once, it follows it.", "", "\"It speeds up labeling, not real-time calls.\""],
+    ["metrics", "IoU", "intersection over union", "Overlap between a predicted box and the true box, from 0 to 1.", "Decides whether a detection counts as a hit.", "\\( \\frac{|A\\cap B|}{|A\\cup B|} \\)", "\"Shared area divided by total area.\""],
+    ["metrics", "mAP", "mean average precision", "The standard detector score: precision averaged over recall levels and classes.", "RacketVision reports mAP@50; Roboflow reports COCO mAP. Don't compare them directly.", "\\( \\text{mAP} = \\tfrac{1}{C}\\sum_c \\text{AP}_c \\)", "\"Higher means fewer false alarms and fewer misses.\""],
+    ["metrics", "Precision / recall", "", "Precision: share of alarms that were real. Recall: share of real objects found.", "For the ball, recall matters most: a missed ball ruins a call.", "\\( P=\\tfrac{TP}{TP+FP},\\ R=\\tfrac{TP}{TP+FN} \\)", "\"Precision is about false alarms, recall is about misses.\""],
+    ["metrics", "MDE", "mean distance error", "Average distance in pixels between predicted and true ball positions.", "RacketVision: 1.5–3.4 px at 1080p.", "", "\"How many pixels off the ball guess is, on average.\""],
+    ["metrics", "PCK@0.2", "", "Share of keypoints within 0.2 × the object's size of the truth.", "RacketVision's racket keypoints: about 82–90%.", "", "\"A pose point counts if it's close enough relative to the object's size.\""],
+    ["metrics", "HOTA", "", "A tracking score balancing detection and keeping ids right.", "ByteTrack: 64.1 on SportsMOT.", "", "\"One number for 'found them and kept them straight'.\""],
+    ["metrics", "Latency / FPS", "", "Time per frame (ms) or frames handled per second. Real time = keeping up with the video.", "Phase 1 measures it on Codespaces CPUs; vendor numbers are on GPUs.", "", "\"Vendor speeds are GPU numbers; ours will be slower.\""],
+    ["metrics", "Cohen's kappa", "κ", "Agreement between two raters beyond what luck would give.", "FoulMFNet: 0.82 vs referees. Retos: 0.286 between two systems.", "\\( \\kappa=\\frac{p_o-p_e}{1-p_e} \\)", "\"Always ask: agreement between whom?\""],
+    ["metrics", "Chi-squared test", "χ²", "Tests whether counts in groups differ more than chance would explain.", "Retos used it on 85/100 vs 70/100 correct decisions (p = 0.018).", "", "\"It checks the difference isn't luck; it says nothing about how the data was collected.\""],
+    ["data", "Benchmark", "", "A shared dataset and scoring rule so different models can be compared fairly.", "We could publish a volleyball in/out benchmark: none exists.", "", "\"A fixed exam everyone takes.\""],
+    ["data", "Sparse labeling", "", "Labeling only some frames (RacketVision: 20%) and letting the rest go unlabeled.", "Cuts the cost of labeling our own clips.", "", "\"Label a fifth of the frames, not all of them.\""],
+    ["data", "Fine-tuning", "", "Continuing to train an existing model on your own data.", "Needed to adapt ball and player models to indoor volleyball; needs a GPU.", "", "\"Teaching a general model the specifics of our sport.\""],
+    ["data", "Fixed vs broadcast camera", "", "A fixed camera never moves; broadcast cameras pan and zoom.", "Fixed makes the homography and background median much easier.", "", "\"One homography per camera position.\""],
+    ["data", "AGPL-3.0", "", "A licence requiring you to publish your source code if you offer the software as a network service.", "Ultralytics YOLO, including models trained with it.", "", "\"Fine for open research, a problem for a closed service.\""],
+    ["data", "Apache 2.0", "", "A permissive licence: use, modify and sell, keeping the notice.", "RF-DETR (Nano–Large), D-FINE, RTMDet, RTMPose, SAM 2.", "", "\"The safe default if a product is possible.\""],
+    ["data", "Core-hours", "", "Hours of compute times the number of CPU cores used.", "Students get 180 a month in Codespaces: 90 h on 2 cores.", "\\( \\text{hours} = 180 / \\text{cores} \\)", "\"Bigger machines use up the allowance faster.\""]
+  ];
+  var catNames = { ball: "Ball", court: "Court & geometry", players: "Players & tracking", events: "Pose & events", metrics: "Metrics", data: "Data, licences & compute" };
+  var glist = document.getElementById("glist");
+  Object.keys(catNames).forEach(function (c) {
+    var items = G.filter(function (g) { return g[0] === c; });
+    glist.insertAdjacentHTML("beforeend", '<div class="group" data-group="' + c + '"><h3>' + esc(catNames[c]) + '</h3>' + items.map(function (g) {
+      return '<article class="term" data-cat="' + c + '"><h4>' + esc(g[1]) + (g[2] ? ' <span class="aka">also: ' + esc(g[2]) + '</span>' : '') + '</h4>' +
+        '<p class="plain">' + esc(g[3]) + '</p><dl class="facets"><dt>In our project</dt><dd>' + esc(g[4]) + '</dd>' +
+        (g[5] ? '<dt>Math</dt><dd>' + g[5] + '</dd>' : '') + '<dt>If asked</dt><dd class="ask">' + esc(g[6]) + '</dd></dl></article>';
+    }).join("") + '</div>');
+  });
+
+  // ---------- Article cards ----------
+  var A = [
+    ["RacketVision (arXiv 2025)", "Benchmark: 1,672 clips from 942 broadcasts of table tennis, tennis and badminton; ball, racket and trajectory tasks.", "Best ball tracker: TrackNetV3, 4 frames + background median. Label 20% of frames.", "Strong: a real benchmark with clear metrics. Not volleyball.", "https://arxiv.org/abs/2511.17045"],
+    ["Best object detection models (Roboflow blog)", "A ranked list of eight detectors with COCO scores, GPU speeds and licences.", "Pick player detectors; prefer Apache 2.0 (RF-DETR, D-FINE, RTMDet) over AGPL YOLO.", "Medium: vendor material, mixed metrics, everyday photos.", "https://roboflow.com/blog/best-object-detection-models"],
+    ["Best sports vision AI models (SportsFirst blog)", "Overview: detection, tracking, pose, segmentation and action models for sports.", "Build a pipeline; count id switches over full games; measure correction time.", "Medium: a marketing post, but sensible advice.", "https://www.sportsfirst.net/post/best-sports-vision-ai-models-for-usa-sports-startups-in-2026"],
+    ["FoulMFNet (Scientific Reports 2026)", "Football fouls from appearance + motion + skeleton; 12,463 clips, 5 foul types.", "Evaluate calls per type, with κ vs certified referees, calibrated confidence and latency.", "Strong-looking, but we read the abstract only.", "https://doi.org/10.1038/s41598-026-58030-y"],
+    ["AI VAR for team sports (Retos 2024)", "A proposed multi-camera VAR, tested at a local youth football tournament.", "Tile 4K frames into overlapping crops; filter detections outside the pitch.", "Weak: 100 decisions, models undescribed, κ compares two systems.", "https://doi.org/10.47197/retos.v61.110300"],
+    ["Automated VAR with T-CNN (IDCIoT 2025)", "A spatio-temporal network for offsides, fouls and goal-line calls.", "T-CNN is one option for Phase 2 event detection.", "Unknown: paywalled; the abstract has no numbers.", "https://doi.org/10.1109/IDCIOT64235.2025.10914757"],
+    ["Real-time insect tracking (2022)", "A field camera that detects, classifies and tracks insects on the device.", "Edge hardware design, and scoring whole tracks rather than single frames.", "Solid for its field; 0.33 FPS is far too slow for sport.", "https://doi.org/10.1002/rse2.245"],
+    ["Image enhancement in bad weather (2025)", "A review of deblurring, low-light, deraining and dehazing methods for car cameras.", "If blur or dim gyms break the ball tracker, try a light deblurring step.", "A review: no head-to-head numbers. The volleyball link is our inference.", "https://doi.org/10.3390/wevj16020072"]
+  ];
+  document.getElementById("artCards").innerHTML = A.map(function (a, i) {
+    return '<article class="plain-card" id="art-' + (i + 1) + '"><div class="pc-head"><span class="step">' + (i + 1) + '</span><h3>' + esc(a[0]) + '</h3></div>' +
+      '<p class="picture"><b>What it is:</b> ' + esc(a[1]) + '</p><p class="takeaway">' + esc(a[2]) + '</p>' +
+      '<p class="example"><b>How much to trust it:</b> ' + esc(a[3]) + '</p><p class="links"><a href="' + esc(a[4]) + '">Open the source</a></p></article>';
+  }).join("");
+
+  // ---------- Bars ----------
+  function hbars(id, rows, max, note) {
+    var box = document.getElementById(id); if (!box) return;
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="hrow"><span class="hlab">' + esc(r[0]) + '</span><div class="htrack"><i class="hfill ' + r[2] + '" style="width:' + (r[1] / max * 100) + '%"></i></div><span class="hval">' + esc(r[3]) + '</span></div>';
+    }).join("") + (note ? '<p class="hnote">' + esc(note) + '</p>' : "");
+  }
+  hbars("coreBars", [["2-core machine", 90, "r", "90 h"], ["4-core machine", 45, "o", "45 h"], ["8-core machine", 22.5, "o", "22.5 h"]], 100, "Hours per month from 180 core-hours.");
+  hbars("closeBars", [["All 394 bounces", 99.4, "good", "99.4%"], ["11 bounces near the line", 81.8, "loss", "81.8%"]], 100);
+
+  // ---------- Court mapping demo ----------
+  function solveH(src, dst) {
+    var M = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      M.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      M.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    for (var c = 0; c < 8; c++) {
+      var p = c;
+      for (var r = c + 1; r < 8; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      var t = M[c]; M[c] = M[p]; M[p] = t; var tb = b[c]; b[c] = b[p]; b[p] = tb;
+      for (r = c + 1; r < 8; r++) {
+        var f = M[r][c] / M[c][c];
+        for (var k = c; k < 8; k++) M[r][k] -= f * M[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    var h = new Array(8);
+    for (var i2 = 7; i2 >= 0; i2--) {
+      var s = b[i2];
+      for (var k2 = i2 + 1; k2 < 8; k2++) s -= M[i2][k2] * h[k2];
+      h[i2] = s / M[i2][i2];
+    }
+    return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  }
+  function apply(H, x, y) {
+    var w = H[6] * x + H[7] * y + H[8];
+    return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+  }
+  var NS = "http://www.w3.org/2000/svg";
+  function el(svg, tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+  // court coords: X 0..18 m (0 = near end line, by the camera), Y 0..9 m (left to right)
+  var courtPts = [[0, 0], [0, 9], [18, 0], [18, 9]];
+  var imgPts = [[30, 236], [290, 236], [108, 44], [212, 44]];
+  var toImg = solveH(courtPts, imgPts), toCourt = solveH(imgPts, courtPts);
+  var cam = document.getElementById("camSvg"), top = document.getElementById("topSvg");
+  function seg(svg, H, a, b, cls) {
+    var p = H ? apply(H, a[0], a[1]) : a, q = H ? apply(H, b[0], b[1]) : b;
+    el(svg, "line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], "class": cls });
+  }
+  // camera view
+  var poly = courtPts.map(function (c) { return apply(toImg, c[0], c[1]); });
+  el(cam, "polygon", { points: [poly[0], poly[1], poly[3], poly[2]].map(function (p) { return p.join(","); }).join(" "), "class": "court-floor" });
+  [[[0, 0], [0, 9]], [[18, 0], [18, 9]], [[0, 0], [18, 0]], [[0, 9], [18, 9]]].forEach(function (l) { seg(cam, toImg, l[0], l[1], "court-line"); });
+  seg(cam, toImg, [6, 0], [6, 9], "court-attack"); seg(cam, toImg, [12, 0], [12, 9], "court-attack");
+  seg(cam, toImg, [9, -0.6], [9, 9.6], "court-net");
+  var t1 = el(cam, "text", { x: 160, y: 254, "class": "tk", "text-anchor": "middle" }); t1.textContent = "near end line (camera side)";
+  var t2 = el(cam, "text", { x: 160, y: 32, "class": "tk", "text-anchor": "middle" }); t2.textContent = "far end line";
+  var camBall = el(cam, "circle", { r: 7, "class": "ballmark" });
+  // top-down: X horizontal, 15 px per metre
+  var S = 15, OX = 25, OY = 32;
+  function tp(X, Y) { return [OX + X * S, OY + Y * S]; }
+  el(top, "rect", { x: OX, y: OY, width: 18 * S, height: 9 * S, "class": "court-floor" });
+  el(top, "rect", { x: OX, y: OY, width: 18 * S, height: 9 * S, "class": "court-line" });
+  seg(top, null, tp(6, 0), tp(6, 9), "court-attack"); seg(top, null, tp(12, 0), tp(12, 9), "court-attack");
+  seg(top, null, tp(9, -0.6), tp(9, 9.6), "court-net");
+  var t3 = el(top, "text", { x: OX, y: 18, "class": "tk" }); t3.textContent = "near end";
+  var t4 = el(top, "text", { x: OX + 18 * S, y: 18, "class": "tk", "text-anchor": "end" }); t4.textContent = "far end · 18 m";
+  var t5 = el(top, "text", { x: OX + 9 * S, y: 192, "class": "tk", "text-anchor": "middle" }); t5.textContent = "net · court 18 × 9 m";
+  var topBall = el(top, "circle", { r: 6, "class": "ballmark" });
+
+  function fmtM(v) { return v.toFixed(2) + " m"; }
+  function place(ix, iy) {
+    ix = Math.max(4, Math.min(316, ix)); iy = Math.max(4, Math.min(256, iy));
+    var c = apply(toCourt, ix, iy), X = c[0], Y = c[1];
+    var inside = X >= 0 && X <= 18 && Y >= 0 && Y <= 9;
+    camBall.setAttribute("cx", ix); camBall.setAttribute("cy", iy);
+    var t = tp(Math.max(-1.4, Math.min(19.4, X)), Math.max(-1.6, Math.min(10.4, Y)));
+    topBall.setAttribute("cx", t[0]); topBall.setAttribute("cy", t[1]);
+    camBall.classList.toggle("out", !inside); topBall.classList.toggle("out", !inside);
+    var dx = Math.min(Math.abs(X), Math.abs(18 - X)), dy = Math.min(Math.abs(Y), Math.abs(9 - Y));
+    var near = Math.min(dx, dy);
+    var c1 = apply(toCourt, ix + 1, iy), c2 = apply(toCourt, ix, iy + 1);
+    var cmX = Math.hypot(c1[0] - X, c1[1] - Y) * 100, cmY = Math.hypot(c2[0] - X, c2[1] - Y) * 100;
+    document.getElementById("verdict").innerHTML = inside ? '<span class="in">IN</span> · ' + Math.round(near * 100) + " cm inside the nearest line" : '<span class="outw">OUT</span> · ' + Math.round(near * 100) + " cm from the nearest line";
+    document.getElementById("mapRead").textContent = "Landing point: " + fmtM(X) + " from the near end line, " + fmtM(Y) + " from the left sideline. Here, 1 pixel sideways covers about " + Math.round(cmX) + " cm of floor and 1 pixel up or down about " + Math.round(cmY) + " cm" + (cmY > 20 ? ": a small tracking error near the far line can flip the call." : ".");
+  }
+  function placeCourt(X, Y) { var p = apply(toImg, X, Y); place(p[0], p[1]); }
+  var dragging = false;
+  function svgPoint(ev) { var pt = cam.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(cam.getScreenCTM().inverse()); }
+  cam.addEventListener("pointerdown", function (ev) { dragging = true; cam.setPointerCapture(ev.pointerId); var p = svgPoint(ev); place(p.x, p.y); });
+  cam.addEventListener("pointermove", function (ev) { if (!dragging) return; var p = svgPoint(ev); place(p.x, p.y); });
+  cam.addEventListener("pointerup", function () { dragging = false; });
+  cam.addEventListener("pointercancel", function () { dragging = false; });
+  document.querySelectorAll("#feel .presets .chip").forEach(function (b) {
+    b.addEventListener("click", function () { placeCourt(parseFloat(b.dataset.x), parseFloat(b.dataset.y)); });
+  });
+  placeCourt(4.5, 4.5);
+
+  // ---------- Glossary search + topic filter ----------
+  var terms = Array.prototype.slice.call(document.querySelectorAll(".term"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".group"));
+  var q = document.getElementById("q"), cat = "all";
+  terms.forEach(function (t) { t.dataset.text = t.textContent.toLowerCase(); });
+  function filter() {
+    var s = q.value.trim().toLowerCase(), n = 0;
+    terms.forEach(function (t) {
+      var show = (cat === "all" || t.dataset.cat === cat) && (!s || t.dataset.text.indexOf(s) !== -1);
+      t.hidden = !show; if (show) n++;
+    });
+    groups.forEach(function (g) { g.hidden = !g.querySelector(".term:not([hidden])"); });
+    document.getElementById("count").textContent = n + " of " + terms.length + " terms";
+    document.getElementById("nohits").hidden = n > 0;
+  }
+  q.addEventListener("input", filter);
+  document.querySelectorAll(".cats .chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cat = b.dataset.cat;
+      document.querySelectorAll(".cats .chip").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      filter(); deal();
+    });
+  });
+  filter();
+
+  // ---------- Q&A open/close ----------
+  document.getElementById("openAll").addEventListener("click", function () { document.querySelectorAll(".qa details").forEach(function (d) { d.open = true; }); });
+  document.getElementById("closeAll").addEventListener("click", function () { document.querySelectorAll(".qa details").forEach(function (d) { d.open = false; }); });
+
+  // ---------- Flashcards ----------
+  var known = 0, seen = 0, current = null, last = null;
+  var front = document.getElementById("cardFront"), back = document.getElementById("cardBack");
+  var reveal = document.getElementById("reveal"), gotIt = document.getElementById("gotIt");
+  function pool() { return terms.filter(function (t) { return cat === "all" || t.dataset.cat === cat; }); }
+  function deal() {
+    var p = pool(); if (!p.length) return;
+    do { current = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && current === last);
+    last = current;
+    var h = current.querySelector("h4").cloneNode(true);
+    var aka = h.querySelector(".aka"); if (aka) aka.remove();
+    front.textContent = h.textContent.trim();
+    document.getElementById("cardCat").textContent = catNames[current.dataset.cat];
+    back.innerHTML = "";
+    back.appendChild(current.querySelector(".plain").cloneNode(true));
+    var dd = current.querySelector(".facets dd");
+    if (dd) { var pp = document.createElement("p"); pp.innerHTML = "<strong>In our project:</strong> " + dd.innerHTML; back.appendChild(pp); }
+    back.hidden = true; reveal.hidden = false; gotIt.hidden = true;
+  }
+  reveal.addEventListener("click", function () {
+    back.hidden = false; reveal.hidden = true; gotIt.hidden = false; seen++;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([back]).catch(function () {});
+    score();
+  });
+  gotIt.addEventListener("click", function () { known++; score(); deal(); });
+  document.getElementById("next").addEventListener("click", deal);
+  function score() { document.getElementById("score").textContent = seen ? ("Knew " + known + " of " + seen + " revealed") : ""; }
+  deal();
+})();
+</script>
+<script>
+(function () {
+  // ---------- Mini-quiz bank: a = index of the right option ----------
+  var Q = {
+    pitch: [
+      { q: "What is Phase 1 of the project?", o: ["Automating every volleyball rule", "Finding the court, players and ball, and keeping track of who is who", "Building a multi-camera 3D system", "Writing the grant"], a: 1, w: "Rules come in Phase 2; real time and multiple cameras in Phase 3." },
+      { q: "Why does the ball need a different model from the players?", o: ["It's a different colour", "It's small, fast and blurred, so motion across frames finds it better", "Players can't be detected", "Licences"], a: 1, w: "TrackNet-style trackers look at several frames at once." },
+      { q: "What does a homography give us?", o: ["The ball's height", "Court coordinates in metres for points on the floor", "Player names", "Frame rate"], a: 1, w: "It maps the floor in the picture onto a flat court diagram." },
+      { q: "Where will the first experiments run?", o: ["On a GPU cluster", "On Codespaces CPUs", "On phones", "In Google Colab for free"], a: 1, w: "Colab is no longer free; the grant would add GPU credits." }
+    ],
+    ideas: [
+      { q: "Why is in/out 'a pipeline, not one model'?", o: ["Because one model is too expensive", "It needs ball tracking, court mapping, landing detection and a line check", "Because FIVB requires it", "It isn't; one detector does it"], a: 1, w: "Four stages, each with existing tools." },
+      { q: "Single-camera tennis line calling was 99.4% right overall. On near-line bounces it was…", o: ["99.9%", "81.8%", "50%", "Not measured"], a: 1, w: "Close calls are where help is needed, and where it's weakest." },
+      { q: "ByteTrack keeps ids across frames. What does it not do?", o: ["Link boxes", "Run fast", "Know which real player each id is", "Use low-confidence detections"], a: 2, w: "Names need jersey recognition or re-identification." },
+      { q: "Which licence would force us to publish all our code if we ran a hosted service?", o: ["Apache 2.0", "AGPL-3.0", "MIT", "CC BY 4.0"], a: 1, w: "Ultralytics YOLO, including YOLO26, is AGPL-3.0." },
+      { q: "What makes FoulMFNet's evaluation stronger than the Retos paper's?", o: ["More authors", "It compares the model with certified referees, per foul type, and reports latency", "It uses YOLO", "It's newer"], a: 1, w: "Retos's kappa compares two systems with each other." }
+    ],
+    feel: [
+      { q: "In the demo, why does 1 pixel cover more floor near the far end line?", o: ["The far end is wider", "Perspective: far things look smaller, so each pixel stands for more metres", "The camera is broken", "It doesn't"], a: 1, w: "So small tracking errors matter more for far-line calls." },
+      { q: "How many court points do you need to solve a homography?", o: ["2", "4", "8", "12"], a: 1, w: "Each gives 2 equations; H has 8 unknowns." },
+      { q: "Can the homography tell how high the ball is in the air?", o: ["Yes", "No: it only maps points on the floor plane", "Only near the net", "Only with YOLO"], a: 1, w: "That's why we only use it for the landing point." }
+    ],
+    vocab: [
+      { q: "What does 'fine-tuning' mean?", o: ["Adjusting the camera", "Continuing to train an existing model on our own footage", "Cleaning the data", "Choosing a licence"], a: 1, w: "It's the part that needs a GPU." },
+      { q: "What does TrackNet output?", o: ["A box", "A heatmap glowing where the ball probably is", "A player name", "A licence"], a: 1, w: "The brightest spot is the ball guess." },
+      { q: "What is a 'background median' image?", o: ["A blurred frame", "The empty scene, made from the middle value of each pixel over many frames", "A court diagram", "A heatmap"], a: 1, w: "Moving things vanish from it, so the ball stands out against it." },
+      { q: "Which comes first: detection, tracking or naming?", o: ["Naming", "Tracking", "Detection", "They're the same"], a: 2, w: "Detect in each frame → link across frames → attach names." },
+      { q: "Which of these is Apache 2.0?", o: ["YOLO26", "YOLOv12", "RF-DETR Nano–Large", "SAM 3"], a: 2, w: "YOLO is AGPL; SAM 3 has its own licence." },
+      { q: "How do you say κ?", o: ["\"kay\"", "\"KAP-uh\"", "\"kai\"", "\"key\""], a: 1, w: "Kappa: agreement beyond luck." }
+    ],
+    p1: [
+      { q: "Two boxes overlap by 96 px²; each is 144 px². IoU is…", o: ["0.33", "0.5", "0.67", "1"], a: 1, w: "Union = 144 + 144 − 96 = 192; 96 ÷ 192 = 0.5." },
+      { q: "What does the '@50' in mAP@50 mean?", o: ["50 frames", "A hit needs IoU ≥ 0.5", "50% recall", "50 classes"], a: 1, w: "Overlap of at least half." },
+      { q: "Why is IoU harsh on the ball?", o: ["The ball is round", "A few pixels off is a big share of a tiny box", "Balls move slowly", "It isn't"], a: 1, w: "That's why trackers also report distance in pixels." }
+    ],
+    p2: [
+      { q: "Precision measures…", o: ["Share of real objects found", "Share of alarms that were real", "Speed", "Overlap"], a: 1, w: "Recall is the share of real objects found." },
+      { q: "For the ball, which matters most for line calls?", o: ["Precision", "Recall: a missed ball means no call", "Licence", "Colour"], a: 1, w: "You can't call a landing you never saw." },
+      { q: "Can you compare RacketVision's 83.1 mAP@50 with RF-DETR's 59.9 COCO mAP?", o: ["Yes, RacketVision is better", "No: different metrics, objects and datasets", "Yes, RF-DETR is better", "Only on a GPU"], a: 1, w: "A score only means something next to its metric and dataset." },
+      { q: "'COCO mAP' averages IoU thresholds from…", o: ["0 to 1", "0.5 to 0.95", "0.1 to 0.5", "Only 0.5"], a: 1, w: "Stricter than @50, so numbers are lower." }
+    ],
+    p3: [
+      { q: "A ball guess is 3 px right and 4 px down. Its distance error is…", o: ["7 px", "5 px", "12 px", "1 px"], a: 1, w: "√(9 + 16) = 5." },
+      { q: "RacketVision's best MDE (badminton) was about…", o: ["0.15 px", "1.5 px", "15 px", "150 px"], a: 1, w: "1.54 px at 1920 × 1080." },
+      { q: "Why isn't MDE in pixels the same as error on the court?", o: ["Pixels are square", "Perspective: a pixel covers more floor farther away", "MDE is in metres", "It is the same"], a: 1, w: "Try it in the court-mapping demo." }
+    ],
+    p4: [
+      { q: "How many free numbers does a homography matrix have?", o: ["4", "8", "9", "16"], a: 1, w: "3×3 = 9, minus one for overall scale." },
+      { q: "Why does a fixed camera make Phase 1 easier?", o: ["Cheaper camera", "One homography works for the whole match", "Better colours", "Faster ball"], a: 1, w: "A panning or zooming camera changes H every frame." },
+      { q: "What everyday app does a homography?", o: ["A calculator", "A document-scanner app straightening a page", "A music app", "A map's compass"], a: 1, w: "Trapezoid in, rectangle out." },
+      { q: "What are the court's dimensions?", o: ["18 × 9 m", "20 × 10 m", "16 × 8 m", "24 × 11 m"], a: 0, w: "Each half is 9 × 9 m." }
+    ],
+    p5: [
+      { q: "Under FIVB rules, a ball touching the line is…", o: ["Out", "In", "Replayed", "Up to the referee"], a: 1, w: "Lines are part of the court." },
+      { q: "How do you find the landing frame?", o: ["The frame with the most players", "A sudden change in the ball's direction and speed", "The last frame", "The loudest frame"], a: 1, w: "The bounce bends the trajectory." },
+      { q: "What did the 11-27 proposal say our success measure should include?", o: ["Only overall accuracy", "Overall accuracy and accuracy on close calls, plus landing error in cm", "Speed only", "Number of models"], a: 1, w: "Close calls are where the difficulty is." }
+    ],
+    p6: [
+      { q: "Kappa = 0 means…", o: ["Perfect agreement", "No better than chance", "Total disagreement", "The test failed"], a: 1, w: "κ = 1 is perfect agreement." },
+      { q: "In the Retos paper, the 0.286 kappa compares…", o: ["The AI with referees", "The AI system with the traditional system", "Two referees", "Players' opinions"], a: 1, w: "Agreement between two systems says nothing about which is right." },
+      { q: "Two raters agreed 70% of the time; chance agreement is 58%. κ is about…", o: ["0.12", "0.29", "0.58", "0.70"], a: 1, w: "(0.70 − 0.58) ÷ 0.42 = 0.286." },
+      { q: "FoulMFNet's κ with FIFA-certified referees was…", o: ["0.29", "0.52", "0.82", "0.99"], a: 2, w: "The comparison we'd want to copy." }
+    ],
+    p7: [
+      { q: "How many core-hours a month do verified students get in Codespaces?", o: ["60", "120", "180", "Unlimited"], a: 2, w: "Free personal accounts get 120; students get the Pro amount, 180." },
+      { q: "On a 4-core machine, how many hours a month is that?", o: ["180", "90", "45", "4"], a: 2, w: "180 ÷ 4 = 45." },
+      { q: "Which Codespaces machine has a GPU?", o: ["8-core", "16-core", "32-core", "None of them"], a: 3, w: "CPU only, which is why the grant asks for GPU credits." }
+    ],
+    glossary: [
+      { q: "Which tracker adds camera-motion compensation to ByteTrack?", o: ["BoT-SORT", "SAM 2", "RTMPose", "WASB"], a: 0, w: "Useful if the camera pans." },
+      { q: "What is an identity switch?", o: ["Changing licences", "A tracker swapping two objects' ids", "Swapping cameras", "A substitution in volleyball"], a: 1, w: "One swap corrupts both players' statistics." },
+      { q: "What is SAM 2 best used for in our project?", o: ["Real-time line calls", "Speeding up labeling: click once and it follows the object", "Pose estimation", "Licensing"], a: 1, w: "A labeling helper." },
+      { q: "VNL-STES labels…", o: ["Ball positions per frame", "When and where 6 volleyball events happen, including score", "Player names", "In/out calls"], a: 1, w: "Serve, receive, set, spike, block, score." },
+      { q: "Tiling helps small objects because…", o: ["It speeds up the model", "Shrinking a whole 4K frame erases them; tiles keep them larger", "It removes the background", "It's required by YOLO"], a: 1, w: "The Retos paper used 3 overlapping tiles." },
+      { q: "What is landing (bounce) detection?", o: ["Finding when players land from a jump", "Finding the frame where the ball hits the floor", "Detecting the court", "Detecting the net"], a: 1, w: "It sits between ball tracking and the in/out call." },
+      { q: "What does 'monocular' mean?", o: ["One player", "One camera", "One frame", "One licence"], a: 1, w: "Fine for the floor; it can't measure height." },
+      { q: "Which recall-focused problem matters most for our ball tracker?", o: ["False alarms on the crowd", "Missing the ball in blocked or blurred frames", "Drawing boxes too big", "Slow licences"], a: 1, w: "Score visible and hidden frames separately." }
+    ],
+    numbers: [
+      { q: "In RacketVision, which sport's ball was hardest to track?", o: ["Tennis", "Badminton", "Table tennis", "Volleyball"], a: 2, w: "Smallest, fastest ball: mAP@50 71.1." },
+      { q: "Roboflow's speed numbers were measured on…", o: ["Codespaces CPUs", "GPUs (T4, RTX 3090, H200)", "Phones", "Laptops"], a: 1, w: "Expect our CPU runs to be much slower." },
+      { q: "Does any public volleyball dataset label in/out landing points?", o: ["Yes, VNL-STES", "Yes, WASB", "No, we'd label them ourselves", "Yes, COCO"], a: 2, w: "A gap, and something we could publish." },
+      { q: "What fraction of frames did RacketVision label?", o: ["100%", "50%", "20%", "1%"], a: 2, w: "Sparse labeling cuts the cost." },
+      { q: "Why treat the 81.8% near-line figure as rough?", o: ["It's from 2021", "It's based on only 11 bounces", "It's in pixels", "It's from a blog"], a: 1, w: "Small samples give uncertain percentages." }
+    ],
+    articles: [
+      { q: "Which article fits Phase 1 ball tracking best?", o: ["RacketVision", "Insect tracking", "Weather enhancement", "T-CNN VAR"], a: 0, w: "Same model family, same problem, three sports." },
+      { q: "Which article did we read only as an abstract and find no numbers in?", o: ["RacketVision", "Zaken et al. (T-CNN VAR)", "Roboflow blog", "Retos VAR"], a: 1, w: "It's paywalled at IEEE." },
+      { q: "What's the most useful idea from the Retos VAR paper?", o: ["Its accuracy figures", "Tiling 4K frames into overlapping crops", "Its kappa", "Its references"], a: 1, w: "Its evidence is weak, but tiling is a good trick." },
+      { q: "Why is the insect-tracking paper on the list?", o: ["Volleyball players are insects", "Real-time detection and tracking on cheap hardware, scored per track", "It uses YOLO26", "It's about blur"], a: 1, w: "But at 0.33 FPS it's far too slow for sport." },
+      { q: "The SportsFirst blog's most useful advice is…", o: ["Hire SportsFirst", "Measure correction cost and id switches over full games", "Use MediaPipe for teams", "Skip tracking"], a: 1, w: "Accuracy alone hides how much fixing results need." },
+      { q: "What could the weather-enhancement review help with?", o: ["Licences", "Blurred balls and dim gyms, as a preprocessing step", "Player names", "The grant budget"], a: 1, w: "That link is our inference; the paper is about car cameras." },
+      { q: "FoulMFNet combined which three kinds of input?", o: ["Audio, text and video", "Appearance, motion and skeleton (pose)", "GPS, heart rate and video", "Only RGB frames"], a: 1, w: "Volleyball contact calls would need similar pose + motion inputs." }
+    ],
+    questions: [
+      { q: "Is anyone already doing volleyball line calls?", o: ["No one", "Elite events use multi-camera systems; no open single-camera system with published accuracy exists", "Yes, an open single-camera system", "Only in beach volleyball"], a: 1, w: "That gap is our contribution." },
+      { q: "Why can't we just download YouTube matches?", o: ["They're too short", "YouTube's terms forbid downloading", "The quality is too high", "They have no audio"], a: 1, w: "Use datasets, Creative Commons, permission, or our own filming." },
+      { q: "What does the free Codespaces time cover?", o: ["Training everything", "Running models on short clips, not fine-tuning", "Nothing", "Unlimited GPU"], a: 1, w: "Fine-tuning is what the grant's GPU credits are for." },
+      { q: "What transfers to other sports, and what doesn't?", o: ["Everything transfers", "The pipeline transfers; labels and rules don't", "Nothing transfers", "Only the licence"], a: 1, w: "That's why we start with one sport." }
+    ],
+    words: [
+      { q: "Best way to quote RacketVision's 83.1?", o: ["\"Our model is 83% accurate\"", "\"A published tracker reports 83.1 mAP@50 on badminton\"", "\"Ball tracking is solved\"", "\"83% of balls are in\""], a: 1, w: "It's their number, their sport, their metric." },
+      { q: "Which is the honest statement about YOLO?", o: ["\"It's free, so it's fine\"", "\"Free for open research; a hosted service needs open-sourcing or a paid licence\"", "\"It's illegal\"", "\"It's Apache 2.0\""], a: 1, w: "AGPL-3.0." },
+      { q: "Which phase covers real time?", o: ["Phase 1", "Phase 2", "Phase 3", "None"], a: 2, w: "Phase 1 is recorded video." },
+      { q: "Say instead of \"the tracker identifies the players\"…", o: ["\"The tracker names them\"", "\"The tracker keeps ids; naming needs jersey recognition\"", "\"The detector tracks them\"", "\"SAM 2 names them\""], a: 1, w: "Tracking ≠ naming." }
+    ],
+    formulas: [
+      { q: "In the homography formula, why divide by w?", o: ["To convert units", "It produces perspective: far points shrink", "To round numbers", "It's optional"], a: 1, w: "That division is what makes the map projective." },
+      { q: "Precision = TP ÷ (TP + ?)", o: ["FN", "FP", "TN", "IoU"], a: 1, w: "False positives: alarms that weren't real." },
+      { q: "Recall = TP ÷ (TP + ?)", o: ["FP", "FN", "TN", "AP"], a: 1, w: "False negatives: real objects missed." }
+    ],
+    sources: [
+      { q: "Which source ranks general detectors with licences?", o: ["RacketVision", "Roboflow blog", "Retos", "Bjerge et al."], a: 1, w: "Vendor material; Roboflow makes RF-DETR." },
+      { q: "Where did the 64.1 HOTA for ByteTrack come from?", o: ["SportsMOT", "VNL-STES", "COCO", "FoulMFNet"], a: 0, w: "Similar-looking players get mixed up." },
+      { q: "Which source is the model for evaluating referee calls?", o: ["Zaken et al.", "FoulMFNet (Xue & Gao)", "Mo et al.", "SportsFirst"], a: 1, w: "κ vs certified referees, per category, with latency." },
+      { q: "Who introduced TrackNet?", o: ["Huang et al. (2019)", "Zhang et al. (2022)", "Roboflow (2025)", "Nguyen et al. (2025)"], a: 0, w: "Zhang et al. is ByteTrack." },
+      { q: "Where does the 'fair / substantial' kappa scale come from?", o: ["FoulMFNet", "Landis & Koch (1977)", "Retos", "SportsFirst"], a: 1, w: "Not yet in our reference lists: cite it if we use those words." }
+    ]
+  };
+
+  var total = 0, right = 0, answered = 0;
+  Object.keys(Q).forEach(function (k) { total += Q[k].length; });
+  function tally() {
+    var t = document.getElementById("quizTally");
+    if (t) t.textContent = answered ? right + " / " + answered + " right · " + total + " questions on this page" : total + " questions on this page";
+  }
+
+  function renderQuiz(box, items, title, isExam) {
+    box.innerHTML = "";
+    var head = document.createElement("div"); head.className = "quiz-head";
+    head.innerHTML = '<span class="eyebrow">' + title + '</span><span class="quiz-score"></span>';
+    box.appendChild(head);
+    var got = 0, done = 0, scoreEl = head.querySelector(".quiz-score");
+    items.forEach(function (it, n) {
+      var card = document.createElement("div"); card.className = "qz";
+      var p = document.createElement("p"); p.className = "qz-q";
+      p.textContent = (items.length > 1 ? (n + 1) + ". " : "") + it.q; card.appendChild(p);
+      var opts = document.createElement("div"); opts.className = "qz-opts"; card.appendChild(opts);
+      var why = document.createElement("p"); why.className = "qz-why"; why.hidden = true; card.appendChild(why);
+      var order = it.o.map(function (_, i) { return i; });
+      for (var s = order.length - 1; s > 0; s--) { var r = Math.floor(Math.random() * (s + 1)), tmp = order[s]; order[s] = order[r]; order[r] = tmp; }
+      order.forEach(function (i) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "qz-opt"; b.textContent = it.o[i]; b.dataset.i = i;
+        b.addEventListener("click", function () {
+          if (card.dataset.done) return;
+          card.dataset.done = "1"; done++; answered++;
+          var ok = i === it.a; if (ok) { got++; right++; }
+          opts.querySelectorAll("button").forEach(function (x) {
+            var j = +x.dataset.i; x.disabled = true;
+            if (j === it.a) x.classList.add("ok"); else if (j === i) x.classList.add("bad");
+          });
+          why.innerHTML = (ok ? '<b class="g">Right.</b> ' : '<b class="x">Not quite.</b> ');
+          why.appendChild(document.createTextNode(it.w));
+          why.hidden = false;
+          scoreEl.textContent = got + " / " + done;
+          if (isExam && done === items.length) scoreEl.textContent = "Final: " + got + " / " + items.length + (got === items.length ? " · perfect" : got >= items.length * 0.8 ? " · ready to explain it" : " · review the sections you missed");
+          tally();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(card);
+    });
+    var again = document.createElement("button"); again.type = "button"; again.className = "chip qz-reset"; again.textContent = isExam ? "New exam" : "Try again";
+    again.addEventListener("click", function () { if (isExam) newExam(); else renderQuiz(box, items, title, false); });
+    box.appendChild(again);
+    if (box._addEnd) box._addEnd();
+  }
+
+  document.querySelectorAll(".quiz[data-quiz]").forEach(function (box) {
+    var items = Q[box.dataset.quiz]; if (!items) return;
+    renderQuiz(box, items, "Mini quiz · " + items.length + " question" + (items.length > 1 ? "s" : ""), false);
+  });
+
+  function newExam() {
+    var all = [];
+    Object.keys(Q).forEach(function (k) { Q[k].forEach(function (it) { all.push(it); }); });
+    for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
+    renderQuiz(document.getElementById("exam"), all.slice(0, 15), "Final exam · 15 random questions", true);
+  }
+  if (document.getElementById("exam")) newExam();
+  tally();
+})();
+</script>
+<button id="toTop" type="button" aria-label="Back to top">↑ Top</button>
+<script>
+(function () {
+  // ---------- Collapsible cards and quizzes (collapsed by default, state remembered) ----------
+  var KEY = "vb-study-guide-open-v1", open = {};
+  try { open = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {} }
+  function setup(box, id) {
+    box.dataset.fold = id;
+    box._set = function (isOpen, remember) {
+      box.classList.toggle("closed", !isOpen); box.classList.toggle("open", isOpen);
+      if (remember) { if (isOpen) open[id] = 1; else delete open[id]; save(); }
+      if (isOpen && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(function () {});
+    };
+    box._set(!!open[id], false);
+    // A "− Collapse" button at the end of the card, so you don't have to scroll back up.
+    box._addEnd = function () {
+      if (box.classList.contains("term") || box.querySelector(":scope > .fold-end")) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "fold-end";
+      b.innerHTML = "<b>−</b> Collapse"; b.setAttribute("aria-label", "Collapse this card");
+      b.addEventListener("click", function () {
+        box._set(false, true);
+        var r = box.getBoundingClientRect(); if (r.top < 0) window.scrollBy(0, r.top - 12);
+      });
+      box.appendChild(b);
+    };
+    box._addEnd();
+  }
+  var HEAD = "[data-fold] > .pc-head, [data-fold] > .quiz-head, [data-fold] > h4";
+  document.addEventListener("click", function (ev) {
+    var head = ev.target.closest(HEAD); if (!head || ev.target.closest("button, a")) return;
+    var box = head.parentElement; box._set(box.classList.contains("closed"), true);
+  });
+  document.addEventListener("keydown", function (ev) {
+    var head = ev.target.closest && ev.target.closest(HEAD);
+    if (head && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); var box = head.parentElement; box._set(box.classList.contains("closed"), true); }
+  });
+  document.querySelectorAll(".plain-card").forEach(function (card, i) {
+    var head = card.querySelector(".pc-head"); if (!head) return;
+    head.setAttribute("tabindex", "0"); head.setAttribute("role", "button");
+    setup(card, "card:" + (card.id || i));
+  });
+  var sym = document.getElementById("symbols"); if (sym) setup(sym, "card:symbols");
+  document.querySelectorAll(".term").forEach(function (t, i) {
+    var h4 = t.querySelector("h4"); if (!h4) return;
+    h4.setAttribute("tabindex", "0"); h4.setAttribute("role", "button");
+    setup(t, "term:" + i);
+  });
+  function terms(isOpen) { document.querySelectorAll(".term").forEach(function (t) { if (t._set) t._set(isOpen, true); }); }
+  var et = document.getElementById("expandTerms"), ct = document.getElementById("collapseTerms");
+  if (et) et.addEventListener("click", function () { terms(true); });
+  if (ct) ct.addEventListener("click", function () { terms(false); });
+  document.querySelectorAll(".quiz[data-quiz]").forEach(function (q) {
+    setup(q, "quiz:" + q.dataset.quiz);
+  });
+  function all(isOpen) {
+    document.querySelectorAll("#plain .plain-card, #plain .quiz, #symbols").forEach(function (b) { if (b._set) b._set(isOpen, true); });
+  }
+  var ex = document.getElementById("expandCards"), co = document.getElementById("collapseCards");
+  if (ex) ex.addEventListener("click", function () { all(true); });
+  if (co) co.addEventListener("click", function () { all(false); });
+  // A link to something inside a collapsed card opens it.
+  function reveal() {
+    var t = location.hash && document.getElementById(location.hash.slice(1)); if (!t) return;
+    var box = t.closest(".closed"); if (box && box._set) { box._set(true, true); t.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", reveal); reveal();
+  // Back to top
+  var top = document.getElementById("toTop");
+  window.addEventListener("scroll", function () { top.classList.toggle("show", window.scrollY > 900); }, { passive: true });
+  top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+})();
+</script>
+</body>
+</html>
