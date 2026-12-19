@@ -23,6 +23,7 @@ Using computer vision on volleyball video. We start with **one game and one simp
 | [Choosing the first rule](notes/first-rule.md) | Candidate first tasks and how to decide |
 | [Models](notes/models.md) | Candidate vision models: what they do, where they fall short, licenses |
 | [Datasets](notes/datasets.md) | Candidate datasets and footage: source, labels, size, license |
+| [Shared code](notes/code.md) | Points to the public [volleyball-cv](https://github.com/clarkngo/volleyball-cv) repo: model adapters, court mapping, rule checks |
 | [Notebooks](notebooks/README.md) | One notebook per experiment |
 | [Clips](clips/README.md) | How we record video sources (links and timestamps, no video files) |
 | [Promoted](promoted.md) | Log of work moved to the official repo |
